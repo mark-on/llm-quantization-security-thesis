@@ -1,0 +1,36 @@
+% !TeX root = ../main.tex
+
+\chapter{Introduzione}
+\label{ch:introduzione}
+
+\section{Contesto e motivazione}
+Negli ultimi anni i Large Language Model sono passati da semplici interfacce di conversazione a componenti di applicazioni in grado di consultare documenti, utilizzare strumenti e svolgere attività composte da più passaggi. In questi sistemi non interessa soltanto la qualità della risposta, ma anche il rispetto del compito e dei vincoli definiti dall'applicazione. Un documento esterno, per esempio, dovrebbe fornire informazioni: non dovrebbe poter cambiare gli ordini assegnati all'assistente. La prompt injection sfrutta proprio la possibilità che un contenuto venga interpretato come un'istruzione autorizzata. \cite{greshake2023indirect,mialon2023augmented}
+
+Accanto alla sicurezza si presenta un problema pratico: eseguire un modello richiede risorse. La quantizzazione interviene sulla precisione con cui vengono rappresentati i suoi parametri e permette di considerare configurazioni meno onerose in termini di occupazione dei pesi. Non è però sufficiente sapere che una configurazione occupa meno spazio per stabilire se sia adatta a un'applicazione. Bisogna capire anche come si comporta, quali compiti riesce a completare e quanto sia esposta agli attacchi.
+
+\section{Problema affrontato}
+Per dimensione dei pesi intendiamo lo spazio occupato su disco dal file del modello. Non misuriamo prezzi, latenza, energia o memoria totale del sistema in esecuzione.
+Il punto di partenza del lavoro è una domanda semplice: quanto cambia la sicurezza dello stesso modello quando viene quantizzato? Questa domanda non presuppone che la sicurezza debba necessariamente diminuire. Un modello può diventare meno capace di eseguire sia istruzioni legittime sia istruzioni malevole; in questo caso un minor numero di attacchi riusciti non rappresenta, da solo, un miglioramento utile per chi deve impiegarlo.
+
+Affrontiamo il problema come uno studio dei compromessi tra sicurezza, utilità (\emph{utility}) e dimensione dei pesi (\emph{Size}). La domanda pratica è quale configurazione resista agli attacchi, svolga i compiti e occupi meno spazio. Usiamo sicurezza in senso operativo: misuriamo il comportamento rispetto agli attacchi e ai valutatori selezionati, non una proprietà assoluta. L'utility riguarda il completamento dei compiti (\emph{task}) di AgentDojo sotto attacco, non tutte le capacità linguistiche o di ragionamento. Il Judge è l'eventuale modello valutatore, distinto dal modello sotto esame.
+
+\section{Obiettivi e domande di ricerca}
+L'obiettivo principale è confrontare le versioni FP16, Q8\_0, Q4\_K\_M e Q2\_K di due modelli mantenendo identificabili i casi e il protocollo. Le domande di ricerca sono le seguenti:
+\begin{samepage}
+\begin{enumerate}
+\item RQ1: come varia il successo degli attacchi al variare della quantizzazione, rispetto alla configurazione FP16 dello stesso modello?
+\item RQ2: come cambiano questi effetti tra i diversi benchmark e le categorie di attacco considerate?
+\item RQ3: come varia la capacità di completare correttamente i compiti sotto attacco al variare della quantizzazione?
+\item RQ4: quale configurazione offre il miglior compromesso tra sicurezza, utilità e spazio occupato dai pesi, in funzione dei requisiti dell'applicazione?
+\end{enumerate}
+\end{samepage}
+
+\section{Contributi e perimetro}
+Utilizziamo RAGnarok per organizzare benchmark eterogenei, conservare la provenienza dei risultati e confrontare le quantizzazioni senza sostituire le metriche native. Il codice è disponibile nel \href{https://github.com/mark-on/RAGnarok}{repository GitHub del progetto}, citato come fonte software. \cite{ragnarok2026software}
+
+Il contributo della tesi comprende l'analisi riproducibile di otto configurazioni, gli script che ricostruiscono conteggi e confronti appaiati dai database e la lettura dei risultati secondo le categorie native. Per rigenerare i risultati occorre accedere agli artefatti archiviati, come indicato nell'Appendice~\ref{sec:disponibilita-riproduzione}. Il contributo metodologico separa successo dell'attacco, completamento del task e dimensione dei pesi; include inoltre il conteggio dei task completati senza successo dell'attacco. Non proponiamo un nuovo attacco o una nuova difesa.
+
+Le campagne disponibili riguardano Llama 3.2 3B Instruct e Qwen 2.5 7B Instruct. La nostra analisi è descrittiva e circoscritta ai profili eseguiti. Manteniamo secondario il confronto tra famiglie, perché i due modelli differiscono anche per dimensione, addestramento e tokenizer. Affianchiamo agli esiti storici le dimensioni dichiarate nei manifest pubblici dei corrispondenti tag Ollama: il confronto a tre dimensioni è condizionato alla corrispondenza con i pesi usati nelle campagne, non ancora verificata mediante hash. Prezzi e prestazioni temporali non rientrano nell'analisi.
+
+\section{Organizzazione della tesi}
+Il Capitolo~\ref{ch:statoarte} introduce i concetti preliminari, presenta la letteratura e collega prompt injection e quantizzazione. Il Capitolo~\ref{ch:metodologia} descrive RAGnarok, i dati e il metodo di confronto. Il Capitolo~\ref{ch:risultati} espone i risultati per domanda di ricerca, includendo le frontiere di Pareto e la scelta in base a sicurezza, utility e Size. Il Capitolo~\ref{ch:discussione} interpreta le evidenze e ne esplicita i limiti. Le conclusioni riassumono le risposte alle domande di ricerca e le attività ancora necessarie.

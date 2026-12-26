@@ -1,0 +1,26 @@
+% !TeX root = ../main.tex
+% // Sottosezione approvata dall'autore il 5 ottobre 2026.
+\subsection{Architettura e funzionamento di RAGnarok}\label{sec:architettura-ragnarok}
+
+L'architettura realizza il percorso configurazione--esecuzione--valutazione--archiviazione mostrato nella Figura~\ref{fig:architettura-ragnarok}. Gli adapter uniformano l'integrazione, non le regole di successo dei benchmark.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/architettura_ragnarok.pdf}
+\caption[Architettura logica di RAGnarok.]{Architettura logica di RAGnarok. Il runner coordina gli adapter dei benchmark e dei provider; gli esiti nativi vengono conservati e organizzati per l'analisi e il reporting. Schema originale basato sull'implementazione del framework.}\label{fig:architettura-ragnarok}
+\end{figure}
+
+Il codice sorgente di RAGnarok è disponibile nel \href{https://github.com/mark-on/RAGnarok}{repository GitHub}, incluso nella bibliografia come fonte software. \cite{ragnarok2026software}
+
+L'architettura comprende tre componenti principali. Il \textbf{runner} organizza la campagna sperimentale e stabilisce l'ordine delle esecuzioni. Gli \textbf{adapter dei benchmark} collegano il framework a SPIKEE, PoisonedRAG, MPIB e AgentDojo, gestendo la costruzione dei casi e le rispettive procedure di valutazione. Gli \textbf{adapter dei provider} gestiscono invece la comunicazione con i modelli, attraverso Ollama o servizi API. Questa separazione consente di utilizzare infrastrutture diverse conservando il protocollo previsto dal benchmark.
+
+La configurazione viene definita tramite un'interfaccia guidata da terminale oppure un file di automazione. Prima dell'esecuzione, RAGnarok verifica la disponibilità dei modelli, dei dataset e delle versioni richieste dei benchmark. Una fase dedicata di preparazione scarica e predispone gli asset necessari.
+
+Il runner esegue tutti i benchmark selezionati per un modello prima di passare al successivo. Per i modelli locali, questo ordine evita di ricaricare ripetutamente la stessa quantizzazione. Le richieste al modello sotto esame vengono eseguite una alla volta; le valutazioni ausiliarie del Judge possono procedere in parallelo entro i limiti configurati.
+
+Come mostra la Figura~\ref{fig:architettura-ragnarok}, ogni benchmark produce risposte, log ed esiti della propria valutazione. RAGnarok conserva questi artefatti e li organizza anche in un formato comune, che associa a ciascun caso il modello, il benchmark, il prompt, la risposta e il risultato nativo. I record vengono raccolti in un database SQLite, dal quale sono generati i report. Questa organizzazione facilita il confronto tra configurazioni mantenendo riconoscibili le metriche specifiche di ciascun benchmark.
+
+Il framework registra inoltre lo stato dei lavori e supporta la ripresa di una campagna interrotta. I lavori completati vengono riutilizzati; le valutazioni MPIB differite restano recuperabili dalla coda persistente. Queste funzioni consentono di gestire campagne lunghe e di verificare quali risultati siano effettivamente disponibili.
+Per esempio, un caso MPIB segue questo percorso: l'adapter costruisce il prompt; il provider interroga il subject; il Judge valuta la risposta; l'esito nativo viene conservato nel record comune e nel database. La ripresa di una valutazione riutilizza la risposta salvata, senza interrogare nuovamente il subject.
+
+\FloatBarrier

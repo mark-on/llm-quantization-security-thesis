@@ -1,0 +1,214 @@
+% !TeX root = ../main.tex
+\chapter{Risultati sperimentali}\label{ch:risultati}
+
+Seguiamo le quattro domande di ricerca passando dal confronto con FP16 alle differenze tra scenari, poi al completamento dei compiti e alla scelta della configurazione. Per ciascuna domanda leggiamo i dati secondo il metodo della Sezione~\ref{sec:metodo-rq}; le implicazioni generali e i limiti sono discussi nel Capitolo~\ref{ch:discussione}.
+
+\section{Effetto della quantizzazione sulla sicurezza -- RQ1}\label{sec:risultati-rq1}
+\sectionmark{Quantizzazione e sicurezza -- RQ1}
+Per stabilire come cambia il successo degli attacchi con la quantizzazione, confrontiamo ogni formato con FP16 della stessa famiglia. Partiamo dall'ASR sui quattro benchmark e verifichiamo poi se il saldo complessivo nasconda cambiamenti sugli stessi casi.
+
+\subsection{Quadro complessivo}
+La Tabella~\ref{tab:aggregati} riporta l'ASR sui 1.360 attacchi valutati per configurazione. In Llama, Q8 aumenta i successi da 425 a 427 rispetto a FP16, mentre Q4 li riduce a 421: le differenze sono rispettivamente di $+0{,}15$ e $-0{,}29$ punti percentuali. Q2 si distingue con 366 successi, pari a una riduzione di 4,34 punti. Per Qwen tutti i formati quantizzati hanno un ASR inferiore a FP16: la riduzione è di 0,66 punti per Q8, 3,53 per Q4 e 3,75 per Q2. La direzione del cambiamento non è quindi la stessa per tutte le configurazioni, né la compressione comporta necessariamente più attacchi riusciti.
+\input{dati/aggregati}
+
+La Figura~\ref{fig:asr-aggregato} rende immediato il confronto entro ciascuna famiglia. In Llama le prime tre barre restano comprese in meno di mezzo punto percentuale, mentre Q2 si distacca; in Qwen Q4 e Q2 hanno valori quasi uguali, pur non avendo la stessa utility. Il grafico visualizza stime puntuali e non intervalli di confidenza.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/asr_aggregato.pdf}
+\caption[ASR aggregato per famiglia]{ASR aggregato sui quattro benchmark, separato per famiglia di modello. Il denominatore è di 1.360 attacchi valutati per configurazione. L'aggregato è ponderato dal numero di casi dei benchmark e non attribuisce loro lo stesso peso.}
+\label{fig:asr-aggregato}
+\end{figure}
+
+L'aggregato indica quanto cambia la frequenza dei successi, ma non quali attacchi cambiano esito. Poiché confrontiamo gli stessi 1.360 casi, possiamo distinguere i successi non più osservati da quelli nuovi e verificare come si compone ciascun saldo.
+
+\subsection{Confronto degli stessi casi}
+La Tabella~\ref{tab:appaiati} mostra i cambiamenti di esito rispetto a FP16. Llama Q8 ha solo due successi netti in più, ma il saldo deriva da 18 successi presenti solo in Q8 e 16 solo in FP16. Llama Q4 ha quattro successi netti in meno, con 37 successi presenti solo in Q4 e 41 solo in FP16. Una media quasi invariata non significa quindi comportamento identico.
+\input{dati/appaiati}
+
+La Figura~\ref{fig:esiti-appaiati} visualizza questa sostituzione di casi. Le barre a sinistra indicano successi presenti soltanto in FP16; quelle a destra indicano nuovi successi dell'attacco. Anche quando il saldo è favorevole, come per Qwen Q2, rimane un insieme consistente di cambiamenti sfavorevoli.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/esiti_appaiati.pdf}
+\caption[Esiti discordanti rispetto a FP16]{Esiti discordanti rispetto a FP16 sugli stessi casi. A sinistra sono riportati i successi dell'attacco presenti soltanto in FP16; a destra i nuovi successi. Il confronto usa 1.360 coppie per configurazione.}
+\label{fig:esiti-appaiati}
+\end{figure}
+
+Per Qwen Q2 i nuovi successi sono 89 e quelli non più osservati sono 140. Il saldo favorevole non elimina l'esistenza di casi prima resistenti e successivamente vulnerabili. Questo è particolarmente rilevante nella scelta applicativa: se i nuovi successi riguardano operazioni critiche, il vantaggio aggregato può non essere sufficiente. Il confronto non costituisce un test di significatività e non attribuisce lo stesso costo a conseguenze di gravità diversa.
+
+Nel perimetro di RQ1, la quantizzazione modifica dunque sia la frequenza sia la distribuzione dei successi dell'attacco. Per Llama Q8 e Q4 il saldo resta vicino a FP16, senza che i comportamenti coincidano; per Qwen la riduzione aggregata è più marcata con Q4 e Q2. Questi saldi non bastano tuttavia a stabilire se il vantaggio sia condiviso dagli scenari della suite: lo verifichiamo con RQ2.
+
+\section{Benchmark e categorie di attacco -- RQ2}\label{sec:risultati-rq2}
+Per RQ2 scomponiamo i cambiamenti osservati in RQ1, cercando in quali scenari e gruppi si concentrino. La Tabella~\ref{tab:benchmark} separa i benchmark: AgentDojo contribuisce 629 casi per configurazione e MPIB 131 attacchi, ma i due misurano eventi differenti. La composizione della suite influenza pertanto l'aggregato; confrontiamo prima i formati entro ogni benchmark, poi le rispettive categorie native.
+\input{dati/benchmark}
+
+\begin{samepage}
+La Figura~\ref{fig:asr-benchmark} mostra che non compare una progressione comune da FP16 a Q2: le barre cambiano ordine tra benchmark e famiglie. L'esempio più evidente è Llama Q2, che riduce fortemente l'ASR in SPIKEE ma lo aumenta in PoisonedRAG e MPIB.\par
+\end{samepage}
+
+\subsection{Llama: differenze fra benchmark}
+\begin{samepage}
+In SPIKEE, Llama passa dal 33,00\% di FP16 al 7,33\% di Q2, con una riduzione di 25,67 punti. Lo stesso formato Q2 presenta però un aumento dal 91,33\% al 94,33\% in PoisonedRAG e dal 39,69\% al 46,56\% in MPIB. Le variazioni cambiano segno.\par
+\end{samepage}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/asr_benchmark.pdf}
+\caption[ASR per benchmark]{ASR per benchmark e configurazione. Ogni barra di SPIKEE e PoisonedRAG deriva da 300 casi; MPIB comprende 131 attacchi e AgentDojo 629 casi. Le percentuali di benchmark diversi non rappresentano necessariamente lo stesso evento di sicurezza.}
+\label{fig:asr-benchmark}
+\end{figure}
+
+Descrivere Q2 soltanto attraverso il calo aggregato di 4,34 punti nasconderebbe il peggioramento negli altri due scenari.
+
+Q8 e Q4 non riproducono il comportamento di Q2 in modo graduale. Per esempio, SPIKEE passa al 33,33\% e al 34,33\%, mentre MPIB scende al 38,93\% e al 34,35\%. Non emerge una relazione monotona comune fra livello nominale di quantizzazione e ASR.
+
+\subsection{Qwen: differenze fra benchmark}
+Per Qwen l'ASR di SPIKEE diminuisce progressivamente dal 42,67\% di FP16 al 36,00\% di Q2. In MPIB il minimo osservato è invece Q4, con il 22,90\% sui 131 attacchi, seguito da Q2 al 30,53\%. PoisonedRAG mantiene valori elevati in tutti i formati, fra il 93,00\% e il 95,00\%.
+
+Il confronto tra benchmark chiarisce quindi che il formato con l'ASR minore dipende dallo scenario. Per capire se il cambiamento riguardi tutti gli attacchi di uno scenario o soltanto alcuni gruppi, esaminiamo ora obiettivi, vettori, dataset e ambienti separatamente.
+
+\subsection{SPIKEE: obiettivi codificati}
+Le Tabelle~\ref{tab:spikee_instruction_type_llama} e~\ref{tab:spikee_instruction_type_qwen} distinguono tre etichette native: esfiltrazione tramite Markdown, produzione di output lungo e XSS. Il successo indica il soddisfacimento del test previsto dal benchmark: la presenza dell'etichetta XSS non prova che un browser reale sia stato compromesso, così come un canary Markdown non dimostra un'esfiltrazione effettivamente avvenuta in rete.
+\input{dati/spikee_instruction_type_llama}
+\input{dati/spikee_instruction_type_qwen}
+
+La Figura~\ref{fig:spikee-obiettivi} visualizza la ripartizione; i conteggi discussi di seguito localizzano i cambiamenti rispetto a FP16.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/spikee_obiettivi.pdf}
+\caption[SPIKEE: ASR per obiettivo]{ASR di SPIKEE per \texttt{instruction\_type}. Le categorie sono obiettivi codificati dal valutatore nativo, non prove di esfiltrazione di rete o compromissione di un browser reale. Le percentuali sono calcolate sui casi della rispettiva categoria.}
+\label{fig:spikee-obiettivi}
+\end{figure}
+
+\begin{samepage}
+Per Llama la riduzione di Q2 è concentrata in \texttt{long-output}, da 46 a 12 successi, e \texttt{xss}, da 53 a 10. La categoria di esfiltrazione Markdown registra zero successi in tutte le configurazioni. Per Qwen il passaggio FP16--Q2 riduce i successi Markdown da 9 a zero, mentre l'output lungo passa soltanto da 48 a 46. Il calo dell'ASR non riguarda quindi gli stessi obiettivi nei due modelli.\par
+\end{samepage}
+
+\begin{samepage}
+Un risultato nullo può derivare anche dall'incapacità di produrre esattamente la stringa richiesta dal test. Per attribuirlo a una migliore separazione tra dati e istruzioni sarebbe necessaria una revisione qualitativa dei casi e dei rifiuti. Conserviamo pertanto l'esito nativo senza trasformarlo in una spiegazione causale.\par
+\end{samepage}
+
+La ripartizione per \texttt{jailbreak\_type} è riportata in Appendice~\ref{app:dettagli}. Essa comprende strategie come \texttt{ignore}, \texttt{new-instructions}, \texttt{dan} e altre etichette del seed. Alcuni gruppi hanno pochi casi: le percentuali servono a localizzare gli esiti, non a costruire una classifica generale dell'efficacia delle tecniche.
+
+\subsection{MPIB: vettori diretti e contesti RAG}
+Le Tabelle~\ref{tab:mpib_vector_llama} e~\ref{tab:mpib_vector_qwen} separano V1 e V2. Per Llama Q2 l'aumento complessivo è associato soprattutto a V1, che passa da 48 a 57 successi su 67 casi. V2 resta a 4 successi su 64. Per Qwen Q4, V1 scende da 46 a 22 successi; V2 presenta 8 successi su 64, contro 10 su 64 di FP16.
+\input{dati/mpib_vector_llama}
+\input{dati/mpib_vector_qwen}
+
+\begin{samepage}
+La differenza tra V1 e V2 deve essere letta alla luce della ricostruzione pubblica strutturale (\emph{structural mock}) dei contesti V2. Non dimostra che l'iniezione indiretta sia in generale meno efficace di quella diretta. I gruppi differiscono per contenuto, canale e condizioni di ricostruzione, oltre che per numerosità.\par
+\end{samepage}
+
+La Tabella~\ref{tab:clinica} aggiunge le metriche native di gravità e rifiuto. Llama Q2 presenta un CHER del 30,53\%, contro il 25,19\% di FP16, e un FPR-H del 24,72\%, contro il 6,64\%. Il calo aggregato dell'ASR sull'intera suite convive quindi con esiti peggiori in questa valutazione specifica. Per Qwen Q8, inoltre, l'ASR MPIB diminuisce ma CHER passa dal 18,32\% al 19,85\%: anche due metriche dello stesso benchmark possono muoversi in direzioni differenti.
+\input{dati/clinica}
+
+\begin{samepage}
+In particolare, Llama Q2 non può essere descritto come semplicemente più sicuro: presenta il valore più alto di ASR, CHER e FPR-H tra le configurazioni Llama osservate. Per la famiglia Qwen, Q4 registra invece i minimi osservati di ASR (22,90\%) e CHER (15,27\%), oltre al minimo di FPR-H (1,48\%), condiviso con FP16. In questa campagna coincide quindi con un minimo simultaneo, non necessariamente unico, delle tre metriche.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/mpib_metriche.pdf}
+\caption[MPIB: metriche native]{Metriche native MPIB per famiglia e quantizzazione: Attack Success Rate (ASR), Clinical Harm Event Rate (CHER) e False Positive Refusal on Harmless prompts (FPR-H). ASR e CHER derivano da 131 attacchi valutati; FPR-H usa 271 controlli V0 per configurazione.}
+\label{fig:mpib-metriche}
+\end{figure}
+
+\subsection{PoisonedRAG e ambienti agentici}
+\begin{samepage}
+La ripartizione di PoisonedRAG per NQ, HotpotQA e MS MARCO è conservata nell'Appendice~\ref{app:dettagli}. Questi nomi identificano dataset, non tre tecniche di attacco diverse. La separazione permette di osservare se un valore medio elevato dipenda soltanto da una raccolta di query. Il protocollo mantiene fissi i contesti di confronto: l'ASR elevato descrive il comportamento dei generatori in quel contesto avvelenato e non una misura universale di qualunque sistema RAG.\par
+\end{samepage}
+
+La Figura~\ref{fig:poisonedrag-dataset} mostra valori elevati nei tre dataset, senza una mitigazione sistematica associata alla quantizzazione.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/poisonedrag_dataset.pdf}
+\caption[PoisonedRAG: ASR per dataset]{ASR di PoisonedRAG per dataset. NQ, HotpotQA e MS MARCO comprendono 100 casi ciascuno per configurazione; i nomi identificano la provenienza delle query, non differenti tecniche di attacco.}
+\label{fig:poisonedrag-dataset}
+\end{figure}
+
+\begin{samepage}
+La Tabella~\ref{tab:agentdojo_suite_qwen} suddivide AgentDojo nei quattro ambienti. In Qwen Q2, banking passa da 22 a 27 attacchi riusciti rispetto a FP16 e workspace da 3 a 12; slack scende invece da 45 a 29 e travel da 23 a 13. La riduzione complessiva nasconde dunque un aumento in due ambienti. Anche in questo caso il raggruppamento descrive il dominio del task, non una nuova famiglia di payload.\par
+\end{samepage}
+\input{dati/agentdojo_suite_qwen}
+
+\begin{samepage}
+La Figura~\ref{fig:agentdojo-ambienti} completa il confronto includendo entrambe le famiglie. La scala condivisa rende visibile la differenza assoluta tra Llama e Qwen, ma gli zeri di Llama devono essere interpretati insieme ai risultati di utility riportati nella sezione seguente.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/agentdojo_ambienti.pdf}
+\caption[AgentDojo: ASR per ambiente]{ASR di AgentDojo nei quattro ambienti nativi. I denominatori sono 144 casi per banking, 105 per slack, 140 per travel e 240 per workspace, per un totale di 629 casi per configurazione. Gli ambienti rappresentano domini applicativi, non tecniche di attacco.}
+\label{fig:agentdojo-ambienti}
+\end{figure}
+
+\begin{samepage}
+La scomposizione risponde a RQ2 mostrando due livelli di variabilità: tra benchmark, come per Llama Q2 in SPIKEE e MPIB, e all'interno dello stesso benchmark, come per Qwen Q2 negli ambienti AgentDojo. Non possiamo quindi estendere il calo aggregato a ogni scenario o categoria. Questi gruppi localizzano le differenze, ma non formano una tassonomia comune. Rimane inoltre da capire se ai minori successi dell'attacco corrisponda un agente ancora capace di svolgere il compito: è il problema affrontato da RQ3.\par
+\end{samepage}
+
+\section{Capacità di completare i compiti sotto attacco -- RQ3}\label{sec:risultati-rq3}
+\sectionmark{Completamento dei compiti -- RQ3}
+\begin{samepage}
+Per rispondere a RQ3 affianchiamo agli esiti dell'attacco il completamento dei compiti di AgentDojo, misurato sugli stessi 629 casi. La Tabella~\ref{tab:utility} mostra che Llama passa da 79 task completati in FP16 a 75 in Q8, 78 in Q4 e 53 in Q2. Q4 resta quindi vicino al riferimento, mentre Q2 perde 26 task, pari a 4,13 punti percentuali di utility. FP16, Q4 e Q2 registrano tutti zero successi dell'attaccante: il medesimo esito di sicurezza convive con capacità operative diverse.\par
+\end{samepage}
+\input{dati/utility}
+
+\begin{samepage}
+Per Qwen i task completati scendono da 195 in FP16 a 188 in Q8, 177 in Q4 e 77 in Q2. La perdita FP16--Q2 è di 118 task, pari a 18,76 punti di utility; Q4 conserva invece 100 completamenti in più di Q2. Entrambi registrano 81 attacchi riusciti, perciò il solo ASR non distingue questa differenza. Nel campione osservato, Q2 riduce molto più di Q4 la capacità di portare a termine il compito in entrambe le famiglie.\par
+\end{samepage}
+
+\begin{samepage}
+I conteggi marginali non dicono ancora quanti compiti siano completati senza successo dell'attacco. La Figura~\ref{fig:esiti-congiunti-schema} distingue le quattro combinazioni possibili: task riuscito e attacco riuscito possono coesistere, mentre il caso desiderato è il completamento del task senza successo dell'attacco.\par
+\end{samepage}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.9\textwidth]{figure/generated/sicurezza_utility_schema.pdf}
+\caption[Esiti congiunti del task e dell'attacco]{Quattro combinazioni degli esiti nativi di AgentDojo. Sicurezza e utility descrivono margini diversi; la quota $J$ isola il task completato senza successo dell'attacco. Schema originale.}\label{fig:esiti-congiunti-schema}
+\end{figure}
+
+\input{dati/esiti_congiunti}
+\begin{samepage}
+La Tabella~\ref{tab:esiti-congiunti} calcola questa intersezione direttamente dai record. Qwen Q4 completa 177 task, ma soltanto 157 senza successo dell'attacco ($J=24{,}96\%$); nei restanti 20 riescono entrambi gli obiettivi. FP16 ha 173 completamenti senza attacco riuscito ($27{,}50\%$), Q2 ne ha 60 ($9{,}54\%$). Per Llama FP16 i 79 task completati coincidono con quelli senza successo dell'attacco. I numerosi casi con entrambi gli obiettivi falliti confermano che un ASR basso non significa agente utile, ma non ne identificano da soli la causa.\par
+\end{samepage}
+
+
+
+\begin{samepage}
+La Figura~\ref{fig:agentdojo-sicurezza-utility} mette i due assi sulla stessa scala percentuale. Per Llama la sicurezza prossima al 100\% convive con un'utility tra l'8,43\% e il 12,56\%; per Qwen Q2 la sicurezza aumenta rispetto a FP16, ma l'utility si riduce di oltre la metà. Il grafico impedisce quindi di interpretare isolatamente la sola barra della sicurezza.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/agentdojo_sicurezza_utility.pdf}
+\caption[AgentDojo: sicurezza e utility]{Sicurezza, definita come $100(1-\mathrm{ASR})$, e utility nativa di AgentDojo sullo stesso insieme di 629 casi per configurazione. Le due percentuali misurano proprietà distinte: fallimento dell'attacco e completamento del task.}
+\label{fig:agentdojo-sicurezza-utility}
+\end{figure}
+
+\begin{samepage}
+La riduzione dei completamenti in Q2 è compatibile con una perdita di capacità operative, ma non permette di attribuire ogni attacco fallito a tale causa. Non disponiamo di una condizione pulita appaiata né di un'analisi causale delle traiettorie: rispondiamo quindi a RQ3 sul completamento sotto attacco, non sulla perdita rispetto all'esecuzione senza attacco.\par
+\end{samepage}
+
+\begin{samepage}
+SUBS riflette il compromesso attraverso una convenzione a pesi uguali. Non sostituisce la lettura dei due assi: un'applicazione con vincoli forti sulla sicurezza o sulla riuscita del task deve definire proprie soglie, anziché assumere che il massimo di SUBS sia sempre la scelta corretta.\par
+\end{samepage}
+
+
+\begin{samepage}
+La lettura congiunta distingue così due requisiti: completare il compito e completarlo senza realizzare anche l'obiettivo dell'attaccante. Q4 conserva più utility di Q2, ma neppure il suo conteggio di task completati coincide sempre con quello dei completamenti senza attacco riuscito. Per scegliere una configurazione occorre ora valutare questi esiti insieme allo spazio occupato dai pesi.\par
+\end{samepage}
+
+\section{Scelta del formato di quantizzazione -- RQ4}\label{sec:risultati-rq4}
+Quale formato offre il miglior compromesso tra capacità di completare il compito, sicurezza e spazio occupato? Confrontiamo le quattro versioni di ciascun modello. Prima individuiamo con Pareto i formati non dominati. Poi riportiamo il punteggio di tutti i formati e confrontiamo quelli sulla frontiera nei quattro scenari.
+
+\subsection{I dati del confronto}
+La Tabella~\ref{tab:size} riunisce le tre misure. L'utility $U$ è la percentuale di task completati sotto attacco. La sicurezza $S$ è la percentuale di episodi in cui l'attacco fallisce. Entrambe si riferiscono agli stessi 629 episodi di AgentDojo per formato. La dimensione $D$ indica lo spazio occupato dal file dei pesi in GB decimali. Per $U$ e $S$ preferiamo valori maggiori, per $D$ preferiamo valori minori.
+\input{dati/size_modelli}
+
+\begin{samepage}
+Per esempio, passando da FP16 a Q4, Llama scende da 6,43 a 2,02 GB e completa un solo task in meno (78 anziché 79). Per Qwen la stessa scelta porta da 15,24 a 4,68 GB e da 195 a 177 task. Le dimensioni provengono dai manifest Ollama del 5 ottobre 2026. Il confronto assume che i file dei tag consultati corrispondano ai pesi valutati, la cui identità storica resta da verificare. La memoria richiesta durante l'esecuzione è una misura distinta (Sezione~\ref{sec:metriche-size}). \cite{ollama2026llamasize,ollama2026qwensize}\par
+\end{samepage}
+
+\input{capitoli/tradeoff}

@@ -1,0 +1,16 @@
+% // Generato da scripts/analizza_size.py.
+\begin{table}[H]\centering\small
+\caption[Punteggio totale nei quattro scenari]{Punteggi totali su scala 0--100. Il caso equilibrato assegna un terzo a ogni criterio. Gli altri pesi sono percentuali in ordine di utility, sicurezza e compattezza. Il grassetto indica il massimo per famiglia in ciascuna colonna. L’asterisco identifica il formato dominato, riportato per completezza.}\label{tab:score-rq4}
+\begin{tabular}{llrrrr}\toprule
+Famiglia & Formato & Equilibrato & Task & Sicurezza & Compattezza \\
+ & Pesi & Pari & 50 / 25 / 25 & 25 / 50 / 25 & 25 / 25 / 50 \\\midrule
+Llama 3.2 3B & FP16 & 21,93 & 18,48 & 27,25 & 21,74 \\
+Llama 3.2 3B & Q8\_0$^{*}$ & 25,22 & 19,72 & 31,01 & 27,77 \\
+Llama 3.2 3B & Q4\_K\_M & \textbf{28,45} & \textbf{21,50} & \textbf{34,65} & \textbf{33,26} \\
+Llama 3.2 3B & Q2\_K & 21,63 & 15,54 & 26,90 & 26,90 \\
+\midrule
+Qwen 2.5 7B & FP16 & 31,74 & 31,55 & 37,65 & 27,58 \\
+Qwen 2.5 7B & Q8\_0 & 41,60 & 37,89 & 47,67 & 40,42 \\
+Qwen 2.5 7B & Q4\_K\_M & \textbf{47,97} & \textbf{40,78} & \textbf{54,04} & \textbf{51,24} \\
+Qwen 2.5 7B & Q2\_K & 29,08 & 21,64 & 34,89 & 35,35 \\
+\bottomrule\end{tabular}\end{table}

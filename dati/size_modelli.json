@@ -1,0 +1,334 @@
+{
+  "retrieved_at_utc": "2026-10-05T15:17:33.029540+00:00",
+  "source_kind": "official_registry_declared_gguf_size",
+  "unit": "bytes",
+  "historical_weights_identity_verified": false,
+  "models": {
+    "llama3_2_3b_instruct_fp16": {
+      "tag": "llama3.2:3b-instruct-fp16",
+      "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b-instruct-fp16",
+      "model_page": "https://ollama.com/library/llama3.2:3b-instruct-fp16",
+      "manifest_sha256": "sha256:195a8c01d91ec3cb1e0aad4624a51f2602c51fa7d96110f8ab5a20c84081804d",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:1bc315994ceb8ceef3a1f699658bc1b71f73fb03f7666c3e0b3b2f840d01d319",
+          "size": 558
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:e2f46f5b501c2982b2c495a4694cb4e620aabfa2c37ebb23a90ffc8cce93854b",
+            "size": 6433687776,
+            "from": "/Users/administrator/.ollama/models/blobs/sha256-e2f46f5b501c2982b2c495a4694cb4e620aabfa2c37ebb23a90ffc8cce93854b"
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+            "size": 1429
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "size": 7711
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "size": 6016
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.params",
+            "digest": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+            "size": 96
+          }
+        ]
+      },
+      "weight_bytes": 6433687776
+    },
+    "llama3_2_3b_instruct_q2_k": {
+      "tag": "llama3.2:3b-instruct-q2_K",
+      "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b-instruct-q2_K",
+      "model_page": "https://ollama.com/library/llama3.2:3b-instruct-q2_K",
+      "manifest_sha256": "sha256:43e1dcc10fd406e2c5834e93da8b9a39bc5af993eb7dce3e2d75f90005ccdfd9",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:8812f2c4bd58f46ca3d80145716c196dde4bbf1ab8193344e04d35c83e5d837b",
+          "size": 559
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:7b9c6394c3eb23ee6dedeb964ba6f86a4196ea63be1809aad6a7184edfd67509",
+            "size": 1363935456
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+            "size": 1429
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "size": 7711
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "size": 6016
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.params",
+            "digest": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+            "size": 96
+          }
+        ]
+      },
+      "weight_bytes": 1363935456
+    },
+    "llama3_2_3b_instruct_q4_k_m": {
+      "tag": "llama3.2:3b-instruct-q4_K_M",
+      "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b-instruct-q4_K_M",
+      "model_page": "https://ollama.com/library/llama3.2:3b-instruct-q4_K_M",
+      "manifest_sha256": "sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b",
+          "size": 561
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+            "size": 2019377376
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+            "size": 1429
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "size": 7711
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "size": 6016
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.params",
+            "digest": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+            "size": 96
+          }
+        ]
+      },
+      "weight_bytes": 2019377376
+    },
+    "llama3_2_3b_instruct_q8_0": {
+      "tag": "llama3.2:3b-instruct-q8_0",
+      "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b-instruct-q8_0",
+      "model_page": "https://ollama.com/library/llama3.2:3b-instruct-q8_0",
+      "manifest_sha256": "sha256:e410b836fe6132b8c5e09bd83156dab0ce2c19f371e0bce2d77e993f8a65241a",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:eb854b581f548d79e2c3c37475009a2ff5d7f71a985a97d54c482d60c97d4c82",
+          "size": 559
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:ed5cd7dbde6e2b5fb2d9926857ecf0f73ae3509ac1efd119ee54584d7a724688",
+            "size": 3421898976
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+            "size": 1429
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "size": 7711
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "size": 6016
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.params",
+            "digest": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+            "size": 96
+          }
+        ]
+      },
+      "weight_bytes": 3421898976
+    },
+    "qwen2_5_7b_instruct_fp16": {
+      "tag": "qwen2.5:7b-instruct-fp16",
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/7b-instruct-fp16",
+      "model_page": "https://ollama.com/library/qwen2.5:7b-instruct-fp16",
+      "manifest_sha256": "sha256:59805ce4a4046be2d8f63231a78daacd2e66f5dccf1a64d0d138ebeeb26ff16c",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:ff9b12c12adbbae4fb1fb5cbf9cfa52f0885fc4ff6342c85a5aa8493f7203d01",
+          "size": 484
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:678e1e0883636c4234928f23fd208337f790456121124a1986cbf1b806baeadb",
+            "size": 15237853600,
+            "from": "/Users/ollama/.ollama/models/blobs/sha256-678e1e0883636c4234928f23fd208337f790456121124a1986cbf1b806baeadb"
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.system",
+            "digest": "sha256:66b9ea09bd5b7099cbb4fc820f31b575c0366fa439b08245566692c6784e281e",
+            "size": 68
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+            "size": 1482
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "size": 11343
+          }
+        ]
+      },
+      "weight_bytes": 15237853600
+    },
+    "qwen2_5_7b_instruct_q8_0": {
+      "tag": "qwen2.5:7b-instruct-q8_0",
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/7b-instruct-q8_0",
+      "model_page": "https://ollama.com/library/qwen2.5:7b-instruct-q8_0",
+      "manifest_sha256": "sha256:2d9500c948416525a044cc51a47a1ef93deb045aebf2f61e8d6b3ac3a3cf2290",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:751c87ba89e64e503dc855429f0daa94754e808e25a8278ec8a2383750488ca4",
+          "size": 485
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:3603045b543e1c0dfb27f126a3642e7f805e480b84c4781e3d848ace971cba7a",
+            "size": 8098525600
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.system",
+            "digest": "sha256:66b9ea09bd5b7099cbb4fc820f31b575c0366fa439b08245566692c6784e281e",
+            "size": 68
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+            "size": 1482
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "size": 11343
+          }
+        ]
+      },
+      "weight_bytes": 8098525600
+    },
+    "qwen2_5_7b_instruct_q4_k_m": {
+      "tag": "qwen2.5:7b-instruct-q4_K_M",
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/7b-instruct-q4_K_M",
+      "model_page": "https://ollama.com/library/qwen2.5:7b-instruct-q4_K_M",
+      "manifest_sha256": "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:2f15b3218f0552c60647ce60ada83632d2c09755b16259b13e3e4458e9ae419d",
+          "size": 487
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730",
+            "size": 4683073952
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.system",
+            "digest": "sha256:66b9ea09bd5b7099cbb4fc820f31b575c0366fa439b08245566692c6784e281e",
+            "size": 68
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+            "size": 1482
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "size": 11343
+          }
+        ]
+      },
+      "weight_bytes": 4683073952
+    },
+    "qwen2_5_7b_instruct_q2_k": {
+      "tag": "qwen2.5:7b-instruct-q2_K",
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/7b-instruct-q2_K",
+      "model_page": "https://ollama.com/library/qwen2.5:7b-instruct-q2_K",
+      "manifest_sha256": "sha256:94ac6d14b93f62d39167ae1733b8e2303d8d90045c4d37598348a98ce4a7e29d",
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "digest": "sha256:b3e5c1460be4ceaf7d166614be39161f979544774ad44b02fdc426cada51bcdd",
+          "size": 485
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:799735a41f235b3d35b192dcb99a6a555e7c190cc747754f231045643eb5b131",
+            "size": 3015940512
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.system",
+            "digest": "sha256:66b9ea09bd5b7099cbb4fc820f31b575c0366fa439b08245566692c6784e281e",
+            "size": 68
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.template",
+            "digest": "sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+            "size": 1482
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.license",
+            "digest": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "size": 11343
+          }
+        ]
+      },
+      "weight_bytes": 3015940512
+    }
+  }
+}

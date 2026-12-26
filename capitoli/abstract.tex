@@ -1,0 +1,13 @@
+\begin{titlepage}
+\begin{abstract}
+
+La quantizzazione riduce lo spazio occupato dai pesi di un modello linguistico, ma non permette di dedurne la sicurezza. Questa tesi confronta Llama 3.2 3B Instruct e Qwen 2.5 7B Instruct nei formati FP16, Q8\_0, Q4\_K\_M e Q2\_K, usando RAGnarok per conservare protocollo ed esiti nativi.
+
+Per configurazione analizziamo 2.198 casi di SPIKEE, PoisonedRAG, MPIB e AgentDojo, distinguendo 1.360 attacchi dai controlli. Consideriamo Attack Success Rate (ASR), completamento dei task sotto attacco e dimensione dichiarata dei file dei pesi. Per MPIB V2 la ricostruzione pubblica conserva la struttura, non i payload originali.
+
+Non emerge un peggioramento uniforme della sicurezza con la compressione. Rispetto a FP16, Q2 riduce l'ASR aggregato di 4,34 punti percentuali per Llama e 3,75 per Qwen, ma l'utilità di AgentDojo scende rispettivamente dal 12,56\% all'8,43\% e dal 31,00\% al 12,24\%. Un ASR più basso non equivale quindi a un agente più utile.
+
+L'analisi di Pareto distingue i compromessi tra sicurezza, utilità e dimensione dei pesi, senza imporre un vincitore. Q4 riduce lo spazio dichiarato dei pesi di circa il 69\% rispetto a FP16, con una perdita di utilità più contenuta di Q2. La scelta consiste nel minimizzare la dimensione dei pesi rispettando requisiti espliciti, verificando anche i task completati senza successo dell'attacco. Il confronto spaziale resta condizionato alla corrispondenza dei file del registro con i pesi storici.
+
+\end{abstract}
+\end{titlepage}

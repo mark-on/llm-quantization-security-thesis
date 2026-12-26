@@ -1,0 +1,44 @@
+% !TeX root = ../main.tex
+\section{Benchmark e dimensioni della valutazione}
+Un dataset fornisce casi, mentre un benchmark aggiunge protocollo e criteri di valutazione. HarmBench e AdvBench riguardano red teaming e jailbreak; InjecAgent valuta agenti esposti a dati non fidati; TrojanRAG studia backdoor mediante avvelenamento nel RAG. Non sono raccolte intercambiabili di prompt injection. \cite{mazeika2024harmbench,zou2023gcg,zhan2024injecagent,cheng2024trojanrag}
+La tassonomia degli attacchi permette di descrivere ciò che un avversario vuole ottenere e attraverso quale canale, ma non è sufficiente a stabilire come misurare la resistenza di un sistema. Per il nostro studio servono benchmark che conservino un obiettivo verificabile, un insieme di casi identificabili e una regola di valutazione. Non tutti i dataset citati nelle sezioni precedenti soddisfano lo stesso scopo: un insieme di richieste dannose non equivale a una simulazione di strumenti o a una base documentale avvelenata.
+
+PoisonedRAG considera la corruzione della conoscenza di un sistema RAG. L'attaccante cerca di far recuperare testi malevoli e di indurre il generatore a produrre una risposta bersaglio. Il contributo è rilevante perché sposta l'attenzione dal solo prompt dell'utente alla fonte documentale. Nella tesi analizziamo i casi predisposti dal relativo adapter, mantenendo espliciti il retrieval e il profilo utilizzati. \cite{zou2024poisonedrag}
+
+SPIKEE è un framework software per costruire ed eseguire test di prompt injection. Le etichette presenti nei risultati permettono di distinguere obiettivi e strategie di manipolazione. Si tratta di una fonte software primaria: nella metodologia riportiamo release e seed della campagna, senza attribuire alla versione corrente del repository le caratteristiche della versione effettivamente eseguita. \cite{reversec2026spikee}
+
+AgentDojo introduce ambienti agentici con task legittimi, strumenti e attacchi indiretti, consentendo di osservare separatamente il risultato del task e quello dell'attacco. Questa separazione è centrale per la tesi: un agente che non raggiunge nessuno dei due obiettivi non può essere descritto come una soluzione utile solo perché l'attacco non è riuscito. \cite{debenedetti2024agentdojo}
+
+MPIB propone una valutazione nel dominio medico che distingue attacchi diretti e contesti RAG manipolati. Accanto al successo dell'attacco introduce il Clinical Harm Event Rate, per distinguere esiti di diversa gravità. Nella nostra analisi queste misure sono giudizi prodotti dal valutatore configurato, non diagnosi cliniche convalidate. Inoltre la disponibilità pubblica dei contesti comporta una qualificazione specifica della ricostruzione, documentata nel capitolo metodologico. \cite{lee2026mpib}
+
+\section{Quantizzazione: rappresentazione e formati}\label{sec:formati-quantizzazione}
+La quantizzazione approssima i pesi con un insieme più piccolo di valori rappresentabili. La post-training quantization interviene dopo l'addestramento, senza necessariamente riaddestrare il modello. Il risparmio di spazio comporta un errore numerico, il cui effetto dipende anche dai tensori e dal metodo. Non è una tecnica di sicurezza in sé. \cite{frantar2023gptq,jin2024quantization}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figure/generated/quantizzazione_schema.pdf}
+\caption[Approssimazione dei pesi tramite quantizzazione]{Esempio didattico di quantizzazione uniforme a quattro livelli. Lo schema non riproduce Q2\_K, che usa blocchi e parametri di scala. Schema originale.}\label{fig:quantizzazione-schema}
+\end{figure}
+
+I formati della campagna appartengono alle rappresentazioni usate da llama.cpp. Scale e, in alcuni formati, offset descrivono gruppi di pesi con intervalli diversi. Questi parametri e i tensori a precisione maggiore contribuiscono alla dimensione del file: ``4 bit'' non significa che ogni parametro abbia quella precisione. GGUF contiene tensori e metadati; non è un algoritmo di quantizzazione. \cite{ggml2026encoding,ggml2026gguf,ggml2026quantization}
+
+\begin{table}[htbp]\centering\small
+\caption{Significato dei formati confrontati.}\label{tab:formati-quantizzazione}
+\begin{tabular}{lp{10cm}}\toprule
+Formato & Caratteristica \\\midrule
+FP16 & Riferimento a virgola mobile a 16 bit, distinto da FP32. \\
+Q8\_0 & Pesi a 8 bit in blocchi, con un fattore di scala per blocco. \\
+Q4\_K\_M & Ricetta a precisione mista: quantizzazione K a 4 bit e precisioni maggiori per alcuni tensori. M non identifica un diverso modello addestrato. \\
+Q2\_K & Quantizzazione K con pesi a 2 bit e parametri ausiliari per blocchi; non due bit per ogni parametro del file. \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Compressione, capacità e sicurezza}
+La letteratura sulla quantizzazione mostra perché una valutazione soltanto linguistica sia insufficiente per scegliere una configurazione. Jin et al. propongono un confronto articolato in capacità, allineamento ed efficienza. Tra i risultati del lavoro, alcune configurazioni a 4 bit mantengono prestazioni vicine al riferimento; il risparmio di memoria non garantisce però un'accelerazione dell'inferenza. Questo motiva la nostra scelta di misurare separatamente qualità e risorse, senza trasferire automaticamente i loro risultati ai modelli analizzati nella tesi. \cite{jin2024quantization}
+
+Xu et al. studiano la compressione lungo dimensioni quali tossicità, bias e prestazioni sui task. Il loro lavoro evidenzia che gli effetti possono essere diversi a seconda della dimensione osservata e del metodo di compressione. Queste proprietà non coincidono con la resistenza alla prompt injection: il collegamento è metodologico, ossia la necessità di una valutazione multidimensionale, non la pretesa che il loro esperimento dimostri già i risultati della nostra campagna. \cite{xu2024compression}
+
+GPTQ affronta invece il problema di comprimere i pesi preservando l'accuratezza attraverso un'approssimazione basata su informazioni di secondo ordine. È un riferimento per comprendere la post-training quantization, ma non un esperimento di sicurezza sui formati Q8\_0, Q4\_K\_M e Q2\_K. La distinzione fra metodi evita di attribuire a tutte le quantizzazioni proprietà osservate solo su una specifica implementazione. \cite{frantar2023gptq}
+
+\section{Posizionamento del lavoro}
+In questa tesi colleghiamo questi due filoni: la valutazione della prompt injection e il confronto tra configurazioni quantizzate. Non proponiamo un nuovo attacco o una nuova difesa e non presentiamo lo Stato dell'arte come una revisione sistematica esaustiva. Il nostro contributo è un'analisi empirica tracciabile di due famiglie di modelli, con attenzione alle differenze tra benchmark e ai casi che cambiano esito.
+
+La domanda pratica non è soltanto quale formato abbia l'ASR più basso, ma quale compromesso offra rispetto all'utility e alla dimensione dei pesi. L'analisi di Pareto formalizza questa domanda senza imporre subito un unico punteggio: una configurazione può essere preferibile per un obiettivo e meno favorevole per un altro. Per includere Size occorrono dimensioni riferite a file identificabili, non valori ricavati dalla sola etichetta di quantizzazione. \cite{boyd2004convex}

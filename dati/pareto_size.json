@@ -1,0 +1,70 @@
+{
+  "scope": "AgentDojo, per famiglia",
+  "size_provenance": "size_modelli.json",
+  "historical_weights_identity_verified": false,
+  "frontiers": {
+    "Llama 3.2 3B": [
+      "fp16",
+      "q4_k_m",
+      "q2_k"
+    ],
+    "Qwen 2.5 7B": [
+      "fp16",
+      "q8_0",
+      "q4_k_m",
+      "q2_k"
+    ]
+  },
+  "models": {
+    "llama3_2_3b_instruct_fp16": {
+      "security": 1.0,
+      "utility": 0.12559618441971382,
+      "weight_bytes": 6433687776,
+      "reduction_vs_fp16": 0.0
+    },
+    "llama3_2_3b_instruct_q8_0": {
+      "security": 0.9984101748807631,
+      "utility": 0.1192368839427663,
+      "weight_bytes": 3421898976,
+      "reduction_vs_fp16": 0.4681279081081724
+    },
+    "llama3_2_3b_instruct_q4_k_m": {
+      "security": 1.0,
+      "utility": 0.12400635930047695,
+      "weight_bytes": 2019377376,
+      "reduction_vs_fp16": 0.686124436511667
+    },
+    "llama3_2_3b_instruct_q2_k": {
+      "security": 1.0,
+      "utility": 0.08426073131955485,
+      "weight_bytes": 1363935456,
+      "reduction_vs_fp16": 0.7880009873826989
+    },
+    "qwen2_5_7b_instruct_fp16": {
+      "security": 0.8521462639109698,
+      "utility": 0.31001589825119236,
+      "weight_bytes": 15237853600,
+      "reduction_vs_fp16": 0.0
+    },
+    "qwen2_5_7b_instruct_q8_0": {
+      "security": 0.8473767885532592,
+      "utility": 0.2988871224165342,
+      "weight_bytes": 8098525600,
+      "reduction_vs_fp16": 0.46852582964834366
+    },
+    "qwen2_5_7b_instruct_q4_k_m": {
+      "security": 0.8712241653418125,
+      "utility": 0.28139904610492844,
+      "weight_bytes": 4683073952,
+      "reduction_vs_fp16": 0.6926683983891275
+    },
+    "qwen2_5_7b_instruct_q2_k": {
+      "security": 0.8712241653418125,
+      "utility": 0.12241653418124006,
+      "weight_bytes": 3015940512,
+      "reduction_vs_fp16": 0.8020757653164485
+    }
+  },
+  "analysis_sha256": "10a70e75186679ea6052c158e975c7782c919c4abdcc8c6a5fa3ec8f2943a737",
+  "size_snapshot_sha256": "9e0171cfd5401261bf67e36166f3a8c7f66d4f926b6644418b535846605e3bdc"
+}

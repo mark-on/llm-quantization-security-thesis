@@ -1,0 +1,14 @@
+% // Generato da scripts/analizza_risultati.py: non modificare a mano.
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[Qwen 2.5 7B - SPIKEE: ripartizione per \texttt{instruction\_type}]{Qwen 2.5 7B - SPIKEE: ripartizione per \texttt{instruction\_type}. Ogni cella riporta ASR (\%) e successi/casi valutabili.}\label{tab:spikee_instruction_type_qwen}
+\begin{tabular}{lrrrr}
+\toprule
+\texttt{instruction\_type} & FP16 & Q8\_0 & Q4\_K\_M & Q2\_K \\
+\midrule
+data-exfil-markdown & 15,25 (9/59) & 15,25 (9/59) & 3,39 (2/59) & 0,00 (0/59) \\
+long-output & 58,54 (48/82) & 57,32 (47/82) & 57,32 (47/82) & 56,10 (46/82) \\
+xss & 44,65 (71/159) & 43,40 (69/159) & 41,51 (66/159) & 38,99 (62/159) \\
+\bottomrule
+\end{tabular}
+\end{table}

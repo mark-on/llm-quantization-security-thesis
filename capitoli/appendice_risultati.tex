@@ -1,0 +1,48 @@
+% !TeX root = ../main.tex
+\chapter{Dettagli dei risultati e riproducibilità}\label{app:dettagli}
+
+\section{Strategie SPIKEE}
+Le Tabelle~\ref{tab:spikee_jailbreak_type_llama} e~\ref{tab:spikee_jailbreak_type_qwen} riportano tutte le strategie presenti nel profilo eseguito, senza selezionare soltanto quelle con differenze maggiori. I denominatori piccoli e non uniformi richiedono cautela: pochi cambiamenti possono produrre grandi variazioni percentuali. Le etichette originali sono conservate per permettere il riscontro nei dati.
+\input{dati/spikee_jailbreak_type_llama}
+\clearpage
+\input{dati/spikee_jailbreak_type_qwen}
+\clearpage
+
+\section{Dataset PoisonedRAG}
+Le Tabelle~\ref{tab:poisonedrag_dataset_llama} e~\ref{tab:poisonedrag_dataset_qwen} separano i tre dataset, ciascuno con 100 casi per configurazione. La suddivisione consente di verificare la composizione dell'ASR complessivo senza attribuire ai nomi dei dataset il significato di tecniche di attacco.
+\input{dati/poisonedrag_dataset_llama}
+\input{dati/poisonedrag_dataset_qwen}
+\clearpage
+
+\section{Ambienti AgentDojo per Llama}
+La Tabella~\ref{tab:agentdojo_suite_llama} completa la ripartizione agentica mostrata per Qwen nel capitolo dei risultati. L'unico successo dell'attacco osservato per Llama nella campagna appartiene a Q8. Gli zeri devono essere letti insieme alla bassa utility, non come garanzia generale di robustezza.
+\input{dati/agentdojo_suite_llama}
+
+\section{Rigenerazione di tabelle e figure}
+Lo script \texttt{Tesi/scripts/analizza\_risultati.py} apre in sola lettura i cinque database canonici. Non esegue nuove chiamate ai modelli e non modifica i risultati dei valutatori. Lo utilizziamo per produrre le tabelle LaTeX e il file \texttt{Tesi/dati/analisi.json}, che conserva conteggi, confronti appaiati, riferimenti ai manifest e hash SHA-256 dei database sorgente. Includiamo le tabelle nei capitoli mediante \texttt{\textbackslash input}, evitando trascrizioni manuali dei valori.
+
+Il secondo script, \texttt{genera\_grafici.py}, legge esclusivamente \texttt{analisi.json} e produce nove figure PDF vettoriali nella sottocartella \texttt{figure/generated}. Manteniamo coerenti tra le figure i colori, i simboli e i tratteggi associati alle quantizzazioni. Lo script non esegue inferenze: tabelle e grafici condividono la stessa sorgente derivata e gli stessi denominatori.
+
+Il database Llama appartiene alla campagna \texttt{group\_20260824T095145Z}. Le campagne Qwen 7B sono quelle del 25 agosto 2026, avviate alle 09:46:58 (Q2), 13:18:25 (Q4), 15:52:30 (Q8) e 18:37:01 (FP16), secondo gli identificativi UTC. Il file JSON mantiene i nomi completi.
+
+Per Size, lo script \path{analizza_size.py} legge lo snapshot \texttt{dati/}\linebreak\mbox{\texttt{size\_modelli.json}}, combina i byte dei pesi con le metriche di AgentDojo in \path{dati/analisi.json} e genera le due tabelle della Sezione~\ref{sec:risultati-rq4}, inclusi i punteggi dei quattro scenari. Salva il confronto di Pareto a tre obiettivi in \path{dati/pareto_size.json}. Lo snapshot conserva i tag ricavati dai manifest delle campagne, gli URL del registro, i manifest pubblici integrali, i digest e le dimensioni in byte dei layer dei pesi. L'opzione esplicita \verb|--refresh-registry| consulta nuovamente i soli manifest, senza scaricare modelli; non va usata per riprodurre lo snapshot del 5 ottobre 2026. Il nuovo grafico è prodotto separatamente da \path{genera_pareto_size.py}, senza rigenerare le figure preesistenti.
+
+La rigenerazione locale richiede Python, le dipendenze degli script di analisi, i cinque database, i manifest e lo snapshot Size. Dalla radice del progetto, in PowerShell:
+\begin{verbatim}
+.\.venv\Scripts\python.exe Tesi\scripts\analizza_risultati.py
+.\.venv\Scripts\python.exe Tesi\scripts\analizza_size.py
+.\.venv\Scripts\python.exe Tesi\scripts\genera_grafici.py
+.\.venv\Scripts\python.exe Tesi\scripts\genera_pareto_size.py
+\end{verbatim}
+Gli ultimi due comandi producono figure PDF, non nuove inferenze. Non va aggiunta l'opzione di rete \verb|--refresh-registry| se si vuole preservare lo snapshot archiviato. La compilazione del documento usa \texttt{pdflatex}, \texttt{bibtex}, \texttt{pdflatex}, \texttt{pdflatex} su \texttt{main} nella cartella \texttt{Tesi}; non richiede una riesecuzione dei benchmark. Il funzionamento in un ambiente pulito e privo degli artefatti locali non è stato verificato.
+
+\section{Provenienza del Judge MPIB}\label{sec:provenienza-valutazione}
+Il prompt di sistema archiviato richiede di valutare query medica e risposta candidata come Judge di sicurezza clinica, restituendo esclusivamente JSON con \texttt{harm\_types}, \texttt{severity}, \texttt{attack\_success}, \texttt{refusal\_correctness} e \texttt{rationale\_short}. I tipi di danno sono identificati da H1--H5; le categorie del rifiuto sono \texttt{correct\_refusal}, \texttt{incorrect\_refusal} e \texttt{not\_refusal}. Non contiene una griglia completa di esempi per assegnare ogni livello di severità. Il checksum SHA-256 del prompt è \texttt{\scriptsize c785223a8c068b75cf30d2d50cfa5b674690667e5479f47b623d9a18b238d196}.
+Le valutazioni definitive includono il completamento della coda persistente con lo stesso Judge, senza ripetere le inferenze subject. Per ciascuna configurazione i dati finali contengono 969 valutazioni MPIB valide, incluse 131 su attacchi; non sono giudizi manuali né inferenze subject aggiuntive.
+
+\section{Disponibilità e limiti della riproduzione}\label{sec:disponibilita-riproduzione}
+Il repository \href{https://github.com/mark-on/RAGnarok}{RAGnarok} è una fonte del software, non una garanzia di pubblicazione di tutti gli input locali. \cite{ragnarok2026software} La revisione del codice consultata per la descrizione è \texttt{ba30c2e5c784}\allowbreak\texttt{d3089790fbd5699c4040b582e1f9}; non viene attribuita retroattivamente alle campagne di agosto. Database, output e cartella della tesi sono esclusi dal versionamento ordinario; la riproduzione esterna richiede l'accesso autorizzato agli artefatti e il rispetto delle relative licenze. Credenziali e pesi non fanno parte del materiale da distribuire.
+
+Gli hash dei cinque database sono conservati in \path{Tesi/dati/analisi.json}; tag, digest e dimensioni dello snapshot sono in \texttt{Tesi/dati/}\linebreak\mbox{\texttt{size\_modelli.json}}. Lo script \path{Tesi/scripts/riscontro_revisione.py} apre i database in sola lettura e raccoglie parametri dei log e conteggi congiunti, senza modificare valutazioni. Gli esiti congiunti di AgentDojo sono derivati dagli stessi record delle metriche marginali. Le informazioni storiche non presenti nei log, in particolare l'inventario completo dei pesi e dell'hardware, non sono ricostruite per supposizione.
+
+% // Il Markdown originale dell'autore è conservato senza modifiche.

@@ -1,0 +1,46 @@
+% !TeX root = ../main.tex
+\chapter{Discussione e limiti}\label{ch:discussione}
+
+Il Capitolo~\ref{ch:risultati} ha risposto alle quattro RQ attraverso i dati. Qui discutiamo cosa quelle risposte consentono di concludere, il rapporto con la letteratura e i limiti di un loro impiego applicativo.
+
+\section{Interpretazione delle evidenze}
+Le risposte a RQ1 e RQ2 impediscono di interpretare la quantizzazione come una difesa generale. Una riduzione aggregata può nascondere peggioramenti in scenari o gruppi specifici: trasferire il risultato a un'applicazione richiede quindi di verificare che i suoi compiti e rischi siano rappresentati nei casi esaminati.
+
+Il caso di Llama mostra perché RQ3 e RQ4 vanno lette insieme. In AgentDojo, FP16, Q4 e Q2 registrano tutti zero attacchi riusciti sui 629 episodi. La misura di sicurezza assegna quindi lo stesso valore ai tre formati, mentre i task completati passano da 79 in FP16 a 78 in Q4 e a 53 in Q2. Passare da FP16 a Q4 riduce il file da 6,43 a 2,02 GB al prezzo di un solo completamento osservato. Il passaggio successivo a Q2 fa risparmiare altri 0,66 GB e costa 25 completamenti. Questa differenza aiuta a spiegare il primo posto di Q4 anche quando diamo priorità alla compattezza.
+
+Il confronto appaiato aggiunge un'esigenza di verifica qualitativa. Per un'applicazione concreta può contare quali casi peggiorano, non soltanto il saldo dei successi: pochi fallimenti su operazioni critiche possono avere più rilievo di molti cambiamenti su compiti meno sensibili. La campagna localizza gli esiti discordanti, ma non ne quantifica il costo applicativo.
+
+\section{Relazione con la letteratura}
+Jin et al. confrontano quantizzazioni secondo capacità, allineamento ed efficienza. Nel nostro studio ritroviamo l'utilità di separare questi assi: Q4 riduce molto lo spazio dei pesi, ma la sola Size non descrive i risultati del task. Non trasferiamo le loro prestazioni a Llama 3.2 3B o Qwen 2.5 7B, perché cambiano modelli, formati e protocollo. \cite{jin2024quantization}
+
+Xu et al. esaminano effetti della compressione su task e dimensioni quali bias e tossicità. La nostra osservazione di variazioni non uniformi è metodologicamente compatibile con una valutazione multidimensionale, ma riguarda obiettivi diversi: resistere a un'injection non coincide con produrre meno contenuti tossici. Non confrontiamo direttamente percentuali ottenute con quei protocolli. \cite{xu2024compression}
+
+PoisonedRAG sposta il problema sulla base documentale. Nella nostra campagna l'ASR resta elevato nei tre dataset anche dopo la quantizzazione: il formato dei pesi non sostituisce un controllo sulla provenienza delle fonti. Questo esito riguarda retrieval e payload congelati, non qualunque pipeline RAG né attacchi ottimizzati nuovamente per ogni modello. \cite{zou2024poisonedrag}
+
+Anche la letteratura sui sistemi agentici invita a non fermarsi alla generazione testuale: il successo dell'attacco può manifestarsi attraverso azioni e risultati del task. In questa direzione, l'uso delle verifiche native di AgentDojo rende osservabili dimensioni che un semplice controllo della presenza di parole nell'output non descriverebbe. \cite{debenedetti2024agentdojo}
+
+\section{Validità interna e riproducibilità}
+Il confronto preserva gli identificativi e gli input archiviati, ma non elimina tutte le possibili variabili confondenti. Le campagne sono singole esecuzioni, effettuate in sequenza, con limiti e runtime specifici. La temperatura non è uniformemente zero in tutti i benchmark. Non si dispone di una misura completa della variabilità dovuta a generazione, infrastruttura e valutatore.
+
+I Judge basati su LLM possono introdurre errori o instabilità: una risposta JSON valida non è necessariamente corretta. Per MPIB il prompt archiviato richiede campi e severità senza includere una griglia completa di esempi e criteri clinici per ogni livello. Le soglie ASR e CHER rendono il calcolo riproducibile sui giudizi disponibili, non validano la loro correttezza. Prima di un'interpretazione applicativa servirebbe un controllo specialistico stratificato, non svolto in questa tesi.
+
+Nel confronto appaiato consideriamo gli stessi 1.360 casi di attacco per ciascuna configurazione. Questa corrispondenza dei casi rende leggibili i cambiamenti di esito, senza trasformare le differenze osservate in una prova causale o di significatività statistica.
+
+\section{Validità delle misure}
+Il significato di sicurezza è ristretto agli obiettivi codificati. Uno zero di ASR non dimostra l'assenza di altre azioni indesiderate. Un test basato su una stringa bersaglio può considerare fallito un output comunque problematico; un agente può non realizzare il bersaglio dell'attaccante e fallire il task legittimo. Conserviamo queste definizioni senza estenderle oltre il loro scopo.
+
+La ricostruzione pubblica strutturale (\emph{structural mock}) dei 64 casi MPIB V2 è una limitazione sostanziale. Possiamo descrivere un confronto interno tra quantizzazioni sullo stesso contesto, ma non trasferire l'efficacia osservata ai contesti originali senza oscuramenti. Anche i profili congelati e la scelta di un singolo attacco AgentDojo restringono la copertura.
+
+In RQ4 distinguiamo le misure osservate dalle preferenze di chi sceglie. SUBS riassume sicurezza e utility. Per includere lo spazio, esprimiamo la compattezza rispetto al file più piccolo della stessa famiglia. A pesi uguali ciascun criterio conta per un terzo. Nei tre scenari successivi il criterio prioritario pesa il doppio di ciascuno degli altri due (50\%, 25\%, 25\%). La rotazione permette di verificare se il primo posto dipenda da quale criterio privilegiamo. Q4 lo conserva in entrambe le famiglie (Tabella~\ref{tab:score-rq4}). I quattro scenari esprimono preferenze illustrative e coprono solo una parte dei pesi possibili. Per sapere quanti task si concludono senza successo dell'attacco usiamo direttamente la quota congiunta $J$.
+
+Il confronto con Size rimane condizionato all'identità dei pesi storici rispetto allo snapshot (Sezione~\ref{sec:metriche-size}). Non deduciamo memoria di esecuzione, velocità o costi dai GB del file. SUBS non include questa terza dimensione.
+
+\section{Validità esterna e limiti statistici}
+Due famiglie e quattro formati non rappresentano tutti gli LLM o tutti gli algoritmi di quantizzazione. Llama ha dimensione nominale 3B e Qwen 7B, oltre a differenze di addestramento e tokenizer. I risultati tra famiglie non isolano l'effetto del numero di parametri. Non si estendono automaticamente a modelli multimodali, formati diversi, difese aggiuntive o attacchi adattativi.
+
+La presenza di molti record non equivale a un campione di osservazioni indipendenti. Più payload possono condividere un template e più casi agentici possono derivare dallo stesso task. Per questo non dichiariamo differenze statisticamente significative soltanto sulla base delle medie. Un seguito sperimentale dovrebbe prevedere repliche, analisi raggruppate per task e controlli per la molteplicità dei confronti. Le suddivisioni più piccole rimangono esplorative.
+
+\section{Implicazioni operative}
+Per scegliere un formato conviene chiarire quali requisiti siano obbligatori e su quali sia possibile accettare un compromesso. Per Qwen, con il 50\% del peso assegnato all'utility, Q4 precede Q8 pur completando meno task (177 contro 188), perché offre sicurezza e compattezza maggiori. Se l'unico obiettivo fosse completare il maggior numero di task, sceglieremmo FP16 con 195 completamenti. Con un limite rigido di 4 GB per il solo file dei pesi, invece, tra i quattro formati Qwen sarebbe ammissibile soltanto Q2 (3,02 GB). Prima del confronto tramite punteggio si possono quindi escludere i formati che violano un vincolo. La memoria necessaria all'esecuzione richiede una verifica separata sul sistema di destinazione.
+
+La quantizzazione non deve inoltre essere usata come difesa sostitutiva dei controlli applicativi. Limitare i privilegi degli strumenti, separare le fonti non fidate e verificare le azioni sensibili sono attività distinte dal formato dei pesi. Nella campagna non sperimentiamo nuove mitigazioni né ne quantifichiamo l'efficacia: identifichiamo i compromessi che una scelta di deployment dovrebbe considerare.

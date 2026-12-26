@@ -1,0 +1,32 @@
+% !TeX root = ../main.tex
+\subsection{Quali formati restano sulla frontiera di Pareto?}\label{sec:pareto-size}
+Consideriamo Q8 e Q4 di Llama nella Tabella~\ref{tab:size}. Q4 completa 78 task contro 75, registra zero attacchi riusciti contro uno e occupa 2,02 GB contro 3,42 GB. Nei dati osservati possiamo quindi passare da Q8 a Q4 migliorando tutti e tre i criteri. Diciamo che Q4 \emph{domina} Q8.
+
+\begin{samepage}
+Per stabilire la dominanza basta anche un solo vantaggio, purché il formato sia almeno altrettanto buono sugli altri criteri. Confrontiamo così ogni formato con ciascuna alternativa della stessa famiglia. Quelli per cui nessun concorrente soddisfa questa condizione costituiscono la \emph{frontiera di Pareto}. Per Llama restano FP16, Q4 e Q2. Il compromesso emerge bene nel passaggio da Q4 a Q2: il file scende da 2,02 a 1,36 GB, ma i task completati scendono da 78 a 53. I due formati restano entrambi candidati perché la scelta dipende dal valore attribuito allo spazio risparmiato.\par
+\end{samepage}
+
+Per Qwen restano tutti e quattro i formati. Limitandoci a sicurezza e utility, come primo riferimento, resterebbero soltanto FP16 e Q4 per Qwen e soltanto FP16 per Llama. È proprio la dimensione a rimettere in gioco Qwen Q2: registra gli stessi 81 attacchi riusciti di Q4 e completa meno task, ma ha il file più piccolo. La Figura~\ref{fig:pareto-size} permette di leggere i tre dati insieme.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figure/generated/pareto_agentdojo_size.pdf}
+\caption[Formati sulla frontiera di Pareto]{Ogni punto rappresenta un formato. Gli assi mostrano utility e sicurezza su AgentDojo, l'etichetta riporta la dimensione in GB. I simboli pieni indicano i formati sulla frontiera a tre criteri. Le scale degli assi cambiano tra i due pannelli.}\label{fig:pareto-size}
+\end{figure}
+
+\subsection{Quale formato preferire nei quattro scenari?}\label{sec:score-rq4}
+Per scegliere tra i candidati, estendiamo a tre criteri la media armonica usata per SUBS. Conserviamo utility $U$ e sicurezza $S$ su scala 0--100. Per esprimere anche lo spazio sulla stessa scala calcoliamo la \emph{compattezza} $C=100\,D_{\min}/D$, dove $D_{\min}$ è la dimensione del formato più piccolo tra i quattro della famiglia. Quel formato riceve 100 punti, uno di dimensione doppia ne riceve 50. Usiamo i byte esatti dello snapshot e manteniamo lo stesso riferimento in tutti gli scenari.
+
+Assegniamo a ciascun criterio un peso positivo, indicato con $w_U$, $w_S$ e $w_C$. Il punteggio totale vale
+\begin{equation}
+ P=\frac{w_U+w_S+w_C}{w_U/U+w_S/S+w_C/C}.
+\end{equation}
+Un valore più alto indica un compromesso preferibile nello scenario scelto. La media armonica penalizza un valore molto basso anche quando gli altri due sono alti. Se un criterio vale zero, poniamo $P=0$. Il punteggio esprime una preferenza e va letto all'interno della stessa famiglia e dello stesso scenario.
+
+La Tabella~\ref{tab:score-rq4} confronta quattro scenari. Nel primo assegniamo un terzo del peso a ciascun criterio. Negli altri tre assegniamo il 50\% del peso al criterio prioritario e il 25\% a ciascuno degli altri due. In questo modo possiamo osservare cosa cambia quando spostiamo la priorità dal completamento del task alla sicurezza o allo spazio, mantenendo ugualmente importanti i due criteri secondari.
+
+Possiamo verificare una cella prendendo Qwen Q4 nello scenario equilibrato. Con $U\simeq28{,}14$, $S\simeq87{,}12$ e $C\simeq64{,}40$ otteniamo $3/(1/U+1/S+1/C)\simeq47{,}97$. Per i punteggi in tabella arrotondiamo soltanto il risultato finale.
+\input{dati/score_rq4}
+
+Q4 ottiene il punteggio più alto in entrambe le famiglie nei quattro scenari. Il confronto più ravvicinato per Qwen si ha quando diamo priorità al task. Q4 ottiene 40,78 punti, seguito da Q8 con 37,89. Anche dando priorità alla compattezza, Q4 precede Q2. Il passaggio da Q4 a Q2 farebbe risparmiare circa 1,67 GB, ma porterebbe i task completati da 177 a 77, a parità di attacchi riusciti. Con questi pesi il guadagno di spazio compensa solo in parte la perdita di utility.
+
+Un requisito minimo può cambiare la scelta. Supponiamo di richiedere per Qwen almeno l'85\% di attacchi falliti e il 25\% di task completati. FP16 e Q4 soddisfano entrambi i requisiti e Q4 occupa meno spazio (Tabella~\ref{tab:size}). Se quel 25\% deve riguardare i task completati \emph{senza} successo dell'attacco, occorrono almeno 158 episodi su 629. Q4 ne conta 157 e FP16 ne conta 173. Con questo requisito sulla quota $J$ e la stessa soglia di sicurezza, resta ammissibile soltanto FP16.

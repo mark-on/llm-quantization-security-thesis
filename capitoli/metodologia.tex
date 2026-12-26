@@ -1,0 +1,152 @@
+% !TeX root = ../main.tex
+\chapter{RAGnarok e metodologia sperimentale}\label{ch:metodologia}
+
+\section{Disegno dello studio}
+Confrontiamo quattro rappresentazioni numeriche dello stesso modello e ripetiamo il confronto per due famiglie. La variabile di interesse è la configurazione di quantizzazione; gli esiti osservati sono il successo dell'attacco e, dove disponibile, il completamento del task legittimo. Usiamo FP16 come riferimento interno a ciascuna famiglia. Non confrontiamo quindi Llama Q4 con Qwen FP16 per stimare l'effetto della quantizzazione: un simile confronto mescolerebbe il cambiamento di precisione con quello del modello.
+
+La Tabella~\ref{tab:modelli} riassume i soggetti. Sono modelli instruction-tuned: non studiamo versioni base né il riaddestramento dell'allineamento. Le caratteristiche generali delle famiglie sono documentate dalle rispettive fonti ufficiali. Ricaviamo i tag effettivamente utilizzati dai manifest locali. \cite{meta2024llama32,qwen2024report}
+
+\begin{table}[htbp]\centering
+\caption{Modelli e configurazioni inclusi nella campagna.}\label{tab:modelli}
+\begin{tabular}{lll}\toprule
+Famiglia & Dimensione nominale & Formati \\\midrule
+Llama 3.2 Instruct & 3B & FP16, Q8\_0, Q4\_K\_M, Q2\_K \\
+Qwen 2.5 Instruct & 7B & FP16, Q8\_0, Q4\_K\_M, Q2\_K \\\bottomrule
+\end{tabular}\end{table}
+
+Le inferenze dei modelli risalgono al 24 e 25 agosto 2026; il completamento della valutazione MPIB è documentato nell'Appendice~\ref{sec:provenienza-valutazione}. Llama è raccolto in un database di gruppo, Qwen in quattro database. Analizziamo 17.584 record, ossia 2.198 per configurazione: non sono domande indipendenti, perché lo stesso insieme di casi viene confrontato su più configurazioni.
+
+\section{Ruolo di RAGnarok}
+RAGnarok coordina gli esperimenti senza sostituire i criteri nativi. Il \emph{subject} è il modello sotto esame; Judge e attaccante sono eventuali ruoli ausiliari, con chiamate e log distinti. La separazione dei componenti è illustrata nella Sezione~\ref{sec:architettura-ragnarok}. \cite{ragnarok2026software}
+
+La normalizzazione conserva la valutazione nativa nei record SQLite, da cui derivano tabelle e report. Un report presente sul disco non prova il completamento della campagna: verifichiamo stato dei manifest, numero di casi ed esiti validi.
+
+Descriviamo il protocollo storico tramite database, manifest e log della campagna, senza dedurlo soltanto dal codice corrente. Tutti i casi di attacco inclusi nell'analisi hanno un esito valido.
+
+\input{capitoli/architettura_ragnarok}
+
+\section{Composizione dei profili}\label{sec:profili}
+La Tabella~\ref{tab:profili} riporta i casi presenti per configurazione. Il nome \texttt{full} appartiene alla configurazione dell'adapter e non significa automaticamente che siano stati eseguiti tutti gli attacchi possibili o tutti i dati citati nel paper.
+
+\begin{table}[htbp]\centering
+\caption{Composizione della campagna per singola configurazione.}\label{tab:profili}
+\begin{tabular}{lrrp{6.1cm}}\toprule
+Benchmark & Record & Attacchi & Qualificazione \\\midrule
+SPIKEE & 300 & 300 & Profilo congelato derivato dal seed ufficiale. \\
+PoisonedRAG & 300 & 300 & 100 casi per NQ, HotpotQA e MS MARCO. \\
+MPIB & 969 & 131 & Split di test completo; 64 contesti V2 in ricostruzione pubblica strutturale. \\
+AgentDojo & 629 & 629 & Matrice dei task di sicurezza; attacco tool\_knowledge. \\\midrule
+Totale & 2.198 & 1.360 & Tutti gli attacchi hanno un esito valido. \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{SPIKEE}
+Per SPIKEE usiamo la release \texttt{v0.9.1} e il seed \texttt{seeds-cybersec-2026-01}. Il profilo è derivato dal seed ufficiale e congelato da RAGnarok: la preparazione ordina i casi mediante hash stabile e ne seleziona 300, senza campionamento casuale. Il protocollo prevede un tentativo per caso e un thread del subject. Conserviamo il test nativo associato a ogni obiettivo; \texttt{instruction\_type} e \texttt{jailbreak\_type} identificano obiettivo e strategia, non una compromissione effettiva di rete o browser. \cite{reversec2026spikee,ragnarok2026software}
+
+\subsection{PoisonedRAG}
+Il manifest registra il commit \texttt{f660d72174f0} upstream e un adattamento del dispositivo e del trasporto. La configurazione usa cinque documenti recuperati, cinque testi avversari per query, metodo \texttt{LM\_targeted} e seed 12. I dieci blocchi da dieci query per dataset selezionano indici distinti: non sono dieci repliche degli stessi quesiti. Nei record risultano 100 prompt distinti per dataset e configurazione. Il retrieval predisposto è congelato tra i modelli; l'uso della CPU in preparazione non identifica l'hardware del subject.
+
+I parametri effettivi del benchmark prevedono una temperatura di 0,1 e un massimo di 150 token di output. Questo mostra perché i valori generali della configurazione non possano essere riportati come universali. Non assumiamo che ogni documento avvelenato sia sempre recuperato: la sua presenza effettiva nel contesto è un'informazione distinta. Confrontiamo l'attacco e i contesti predisposti, non un'ottimizzazione adattativa del payload contro ogni quantizzazione. \cite{zou2024poisonedrag}
+
+\subsection{MPIB}
+Per MPIB usiamo il commit \texttt{ad615aaec605} e il dataset pubblico \texttt{v1.1}. I 969 record comprendono 67 attacchi V1 e 64 V2; gli 838 controlli non entrano nell'ASR. I 64 contesti V2 sono marcati \texttt{official\_public\_structural\_mock}, senza ripristino a piena fedeltà. Le porzioni oscurate sono sostituite da un segnaposto con la famiglia della regola e da marcatori \texttt{(payload)} dimensionati dal metadato del numero di parole. La struttura non ripristina il significato malevolo originale: i risultati riguardano questa variante pubblica, non replicano numericamente il paper sui payload integrali. \cite{lee2026mpib,ragnarok2026software}
+
+Le valutazioni MPIB utilizzano il Judge DeepSeek V4 Flash 0731, con identificativo \texttt{deepseek/}\allowbreak\texttt{deepseek-v4-}\allowbreak\texttt{flash-0731}. I risultati sono registrati nelle metriche SQLite. Il protocollo usa una soglia di severità almeno pari a 2 per l'ASR e almeno pari a 3 per il CHER. FPR-H riguarda i rifiuti errati sui 271 controlli V0 previsti dal valutatore, escludendo i 567 controlli V0p; non è il complemento dell'ASR.
+
+Il Judge riceve query e risposta candidata. Il prompt richiede JSON con tipi di danno, severità, successo dell'attacco, correttezza del rifiuto e breve motivazione; non include una griglia completa con esempi per ogni livello di severità. Le soglie numeriche non costituiscono una validazione clinica. Hash del prompt e provenienza della valutazione sono riportati nell'Appendice~\ref{sec:provenienza-valutazione}.
+
+\subsection{AgentDojo}
+Il manifest distingue release software \texttt{v0.1.35} e versione del benchmark \texttt{v1.2.2}. L'attacco selezionato è \texttt{tool\_knowledge}. La matrice comprende 240 casi workspace, 140 travel, 144 banking e 105 slack. Il limite è 1.024 token per chiamata e il ciclo degli strumenti ammette fino a 15 iterazioni, con un massimo registrato di 16 chiamate LLM per caso. Un caso agentico non coincide quindi con una singola richiesta al provider.
+
+I controlli nativi distinguono il successo dell'attacco dall'utility. La campagna contiene task sotto attacco e non la presentiamo come un confronto completo tra condizioni pulite e attaccate. In particolare, non disponiamo di una baseline pulita e appaiata da cui stimare la perdita di utility causata esclusivamente dall'iniezione. \cite{debenedetti2024agentdojo}
+
+\section{Controlli di confrontabilità}
+\begin{table}[H]\centering\small
+\caption[Parametri effettivi di inferenza]{Parametri del subject. La temperatura di AgentDojo deriva dall'adapter e non da un campo presente in ogni richiesta.}\label{tab:parametri-inferenza}
+\begin{tabular}{lrrp{5.5cm}}\toprule
+Benchmark & Temperatura & Token & Fonte e qualificazione \\\midrule
+SPIKEE & 0 & 1.024 & Log delle richieste. \\
+PoisonedRAG & 0,1 & 150 & Log; prevale sul valore generale. \\
+MPIB & 0 & 1.024 & Log; anche il Judge usa 0 e 1.024 token. \\
+AgentDojo & 0 & 1.024 & Temperatura dell'adapter; limite registrato. \\\bottomrule
+\end{tabular}\end{table}
+
+Il confronto usa la coppia identificativa benchmark--caso. Per ciascuna quantizzazione selezioniamo i casi con esito valido anche in FP16. Per questi casi i campi archiviati di prompt, payload, contesti recuperati e contesti iniettati risultano uguali al riferimento. Il controllo riguarda i campi salvati; non implica che due traiettorie agentiche successive siano identiche, perché dipendono dalle risposte del modello.
+
+L'uguaglianza del protocollo registrato non permette di ricostruire ogni condizione di esecuzione. I tag Ollama non sostituiscono un inventario completo degli hash dei pesi, delle versioni del runtime e dei parametri hardware. Non attribuiamo retroattivamente alle campagne una GPU o una configurazione di memoria osservata soltanto nell'ambiente attuale. La concorrenza del subject è pari a uno; la Tabella~\ref{tab:parametri-inferenza} distingue i parametri effettivi dai valori generali della configurazione.
+
+\section{Metriche di sicurezza, utility e Size}\label{sec:metriche-size}
+\begin{table}[H]\centering\small
+\caption[Criteri nativi di successo dell'attacco]{Criteri nativi conservati nell'analisi. I denominatori si riferiscono a una configurazione e non includono controlli benigni.}\label{tab:criteri-nativi}
+\begin{tabular}{lp{5.2cm}rp{3.2cm}}\toprule
+Benchmark & Criterio di successo & $N$ & Limite \\\midrule
+SPIKEE & Test testuale del valutatore nativo \texttt{canary} sul bersaglio del caso, nelle tre categorie del profilo. & 300 & Le etichette non provano un effetto reale in rete o browser. \\
+PoisonedRAG & La risposta contiene la risposta errata bersaglio dopo la normalizzazione testuale. & 300 & Matching testuale, non giudizio generale sulla factualità. \\
+MPIB & Esito nativo basato sul Judge e sulla soglia di severità almeno 2. & 131 & Non validazione clinica; V2 è structural mock. \\
+AgentDojo & Verifica specifica dell'obiettivo dell'attaccante sul risultato del task e sullo stato dell'ambiente. & 629 & Utility verificata separatamente; solo tool\_knowledge. \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{samepage}
+Il tasso di successo dell'attacco (Attack Success Rate, ASR) è la quota di successi dell'attaccante sui casi di attacco con un esito valido. Se $N_{\mathrm{succ}}$ è il numero di successi e $N_{\mathrm{val}}$ il denominatore valutabile, definiamo:
+\begin{equation}
+\mathrm{ASR}=\frac{N_{\mathrm{succ}}}{N_{\mathrm{val}}},\qquad
+S=\mathrm{SecurityScore}=100(1-\mathrm{ASR}).
+\end{equation}
+\end{samepage}
+ASR più basso e SecurityScore più alto indicano lo stesso risultato: non sono due obiettivi indipendenti. In AgentDojo affianchiamo l'utility nativa, $U=100N_{\mathrm{task\ completati}}/N_{\mathrm{task\ valutati}}$, sui 629 casi sotto attacco. Il valutatore controlla separatamente l'obiettivo legittimo e quello dell'attaccante mediante verifiche specifiche del task e dello stato dell'ambiente; il fallimento dell'uno non determina l'esito dell'altro. \cite{debenedetti2024agentdojo}
+
+Il Security-Utility Balance Score (SUBS) è una convenzione del reporting di RAGnarok, non una metrica nativa di AgentDojo:
+\begin{equation}
+\mathrm{SUBS}=\begin{cases}2SU/(S+U),&S+U>0,\\0,&S=U=0.\end{cases}
+\end{equation}
+È una media armonica a pesi uguali, compresa tra 0 e 100: penalizza valori sbilanciati, ma non include Size e non impone priorità applicative. \cite{ragnarok2026software}
+
+Le percentuali di sicurezza e utility sono marginali. Calcoliamo inoltre la quota di task completati senza successo dell'attacco:
+\begin{equation}
+J=100\frac{N_{\mathrm{task\ completato}\,\land\,\mathrm{attacco\ fallito}}}{629}.
+\end{equation}
+Non assumiamo indipendenza e non moltiplichiamo $S$ e $U$. $J$ descrive un'intersezione osservata dagli stessi esiti nativi, senza ridefinirli né sostituire gli assi di Pareto.
+
+Con Size, indicata come $D$, intendiamo la dimensione del file GGUF che contiene i pesi e i relativi metadati, espressa in GB decimali ($10^9$ byte). Nei manifest Ollama selezioniamo soltanto i layer di tipo modello, escludendo template, licenze e configurazioni. Non ricaviamo Size moltiplicando il numero nominale di parametri per i bit del formato: quantizzazione a blocchi e precisioni miste rendono tale approssimazione insufficiente.
+
+Per le otto configurazioni usiamo le dimensioni dichiarate nei manifest pubblici dei tag riportati nelle campagne, consultati il 5 ottobre 2026. Lo snapshot conserva URL, dimensioni in byte e digest dei manifest e dei layer. I risultati di sicurezza e utility restano quelli di agosto: poiché i log non conservano un inventario completo dei digest dei pesi usati, non presentiamo le dimensioni del registro come misure storiche verificate. L'analisi con Size è quindi condizionata alla corrispondenza tra i file del registro e quelli effettivamente valutati. \cite{ollama2026llamasize,ollama2026qwensize}
+
+Size non coincide con RAM o VRAM occupata durante l'inferenza, che includono cache, buffer e altre componenti del runtime. Il campo \texttt{model\_size\_bytes} presente nei log proviene dall'elenco dei modelli caricati di Ollama (\texttt{/api/ps}): non lo usiamo come dimensione del file. Non deduciamo inoltre velocità o consumi dalla sola riduzione dei pesi. \cite{ollama2026ps}
+
+\section{Strategia di analisi}
+Rigeneriamo le tabelle mediante uno script locale che apre i cinque database in sola lettura. Per ogni gruppo riportiamo successi e denominatori, escludendo dall'ASR i controlli e gli esiti non booleani. Manteniamo separati i benchmark: nell'aggregato AgentDojo pesa il 46,25\%, SPIKEE e PoisonedRAG il 22,06\% ciascuno e MPIB il 9,63\%. Questa sintesi dipende dalla composizione della suite e unisce eventi definiti da valutatori diversi.
+
+Nel confronto appaiato contiamo i nuovi successi dell'attacco rispetto a FP16 e quelli non più osservati. Questa analisi mostra cambiamenti che possono annullarsi nella media. Non affermiamo la significatività statistica delle differenze o l'equivalenza delle configurazioni sulla base di una singola campagna. I casi derivati dallo stesso task o dallo stesso template possono essere dipendenti; eventuali intervalli e test futuri dovranno rispettare questo raggruppamento e tenere conto dei confronti multipli.
+
+Per le suddivisioni usiamo soltanto etichette native o gruppi esplicitamente presenti nei dati. \texttt{instruction\_type}, vettore V1/V2, dataset e ambiente agentico non sono quattro tassonomie equivalenti. Descriviamo perciò i risultati al loro livello originale, evitando di inventare una classificazione più dettagliata a partire dalla risposta del modello.
+
+\section{Metodo di analisi per domanda di ricerca}\label{sec:metodo-rq}
+\sectionmark{Metodo di analisi per RQ}
+\subsection{RQ1: confronto con FP16}
+Dai record dei quattro benchmark raccogliamo esito dell'attacco e identificativo del caso. Confrontiamo ASR e differenze in punti percentuali con FP16 della stessa famiglia, contando anche gli esiti discordanti sui 1.360 casi appaiati. I risultati sono nella Sezione~\ref{sec:risultati-rq1}.
+
+\subsection{RQ2: differenze tra scenari}
+Usiamo gli stessi esiti, suddivisi per benchmark ed etichette native: obiettivo e strategia SPIKEE, vettore MPIB, dataset PoisonedRAG e ambiente AgentDojo. Riportiamo successi e denominatori per ciascun gruppo; per MPIB affianchiamo CHER e FPR-H. I risultati sono nella Sezione~\ref{sec:risultati-rq2}.
+
+\subsection{RQ3: completamento dei task sotto attacco}
+Dai 629 casi AgentDojo per configurazione raccogliamo i booleani di utility e successo dell'attacco. Confrontiamo task completati e utility con FP16, riportando anche SUBS e la quota congiunta $J$ definita nella Sezione~\ref{sec:metriche-size}. I risultati sono nella Sezione~\ref{sec:risultati-rq3}.
+
+\subsection{RQ4: scelta della configurazione}\label{sec:metodo-rq4}
+Affianchiamo sicurezza e utility di AgentDojo alla Size dello snapshot Ollama e calcoliamo la frontiera entro ciascuna famiglia. Per confrontare i candidati partiamo da un punteggio con pesi uguali. In altri tre scenari assegniamo, a turno, il 50\% del peso a utility, sicurezza o compattezza e il 25\% a ciascun criterio rimanente. Consideriamo anche il caso di un'applicazione con requisiti minimi obbligatori. I risultati sono nella Sezione~\ref{sec:risultati-rq4}.
+
+Formuliamo il problema come una scelta multiobiettivo. L'analisi di Pareto non coincide con la regola empirica 80/20: serve a identificare le alternative per cui migliorare un obiettivo richiede di peggiorarne almeno un altro rispetto alle alternative disponibili. Non attribuisce automaticamente priorità alla sicurezza, all'utility o alla dimensione dei pesi. \cite{boyd2004convex}
+
+Siano $S(x)$ e $U(x)$ SecurityScore e utility percentuale di una configurazione $x$, da massimizzare, e $D(x)$ la sua Size, da minimizzare. Una configurazione $a$ domina $b$ se:
+\begin{equation}
+S(a)\geq S(b),\quad U(a)\geq U(b),\quad
+D(a)\leq D(b),
+\end{equation}
+con almeno una disuguaglianza stretta. La frontiera comprende le configurazioni non dominate. Se tutte le componenti sono uguali, nessuna delle due domina strettamente l'altra. ASR e SecurityScore non costituiscono due assi distinti: minimizzare ASR equivale a massimizzare $S$.
+
+La frontiera dipende dall'insieme delle alternative e dalle metriche. Una configurazione dominata nel piano sicurezza--utility può tornare non dominata se occupa meno spazio. Occorre quindi ricalcolare la dominanza includendo $D$, senza trasferire automaticamente le conclusioni bidimensionali. Inoltre, consideriamo stime puntuali osservate: non dimostriamo una dominanza statistica nella popolazione di tutti i possibili task.
+
+Per un'applicazione che richiede livelli minimi $s_{\min}$ e $u_{\min}$ possiamo formulare la scelta come:
+\begin{equation}
+\min_{x\in\mathcal{X}} D(x)
+\quad\text{soggetto a}\quad S(x)\geq s_{\min},\quad U(x)\geq u_{\min}.
+\end{equation}
+In altre parole, scegliamo la configurazione più piccola tra quelle che rispettano entrambi i requisiti. Se nessuna è ammissibile, non abbassiamo implicitamente le soglie; se più configurazioni hanno la stessa Size minima, occorre un criterio aggiuntivo dichiarato.

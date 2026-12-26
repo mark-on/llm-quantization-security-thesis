@@ -1,0 +1,19 @@
+% !TeX root = ../main.tex
+
+\chapter{Conclusioni}
+\label{ch:conclusioni}
+
+Abbiamo analizzato il rapporto tra quantizzazione e sicurezza di Llama 3.2 3B Instruct e Qwen 2.5 7B Instruct, nelle configurazioni FP16, Q8\_0, Q4\_K\_M e Q2\_K. L'analisi dei database ci ha permesso di ricostruire i risultati per benchmark, categorie native e casi appaiati, conservando denominatori uniformi per tutte le configurazioni.
+
+Rispetto a RQ1, non emerge un aumento uniforme del successo degli attacchi al crescere della compressione. Q2 presenta un ASR aggregato inferiore a FP16 in entrambe le famiglie, ma questo risultato non dimostra che la quantizzazione migliori la sicurezza. Rispetto a RQ2, gli andamenti dipendono dal benchmark e dai gruppi considerati: il calo in SPIKEE può convivere con aumenti in MPIB o PoisonedRAG, mentre gli ambienti agentici possono muoversi in direzioni opposte.
+
+RQ3 evidenzia il ruolo dell'utility. In AgentDojo Q2 riduce il completamento dei task dal 12,56\% all'8,43\% per Llama e dal 31,00\% al 12,24\% per Qwen. Il conteggio congiunto aggiunge una distinzione: Qwen Q4 completa 177 task, ma soltanto 157 senza successo dell'attacco. Una scelta applicativa deve precisare quale dei due eventi richieda, oltre a valutare l'ASR.
+
+Per RQ4, Q4 ottiene il punteggio più alto in entrambe le famiglie sia a pesi uguali sia quando assegniamo il 50\% a un criterio e il 25\% a ciascuno degli altri due. Il primo posto si conserva scegliendo a turno come priorità il completamento del task, la sicurezza e la compattezza. Il file Q4 occupa 2,02 GB per Llama e 4,68 GB per Qwen, circa il 69\% in meno di FP16, e conserva più utility di Q2. La conclusione riguarda i quattro scenari valutati e la misura di compattezza adottata entro ciascuna famiglia.
+
+Un requisito obbligatorio può cambiare la decisione. Nell'esempio Qwen, Q4 è il formato più piccolo che raggiunge l'85\% di sicurezza e il 25\% di utility. Se richiediamo lo stesso 25\% per i completamenti senza successo dell'attacco, resta ammissibile soltanto FP16. Questi risultati descrivono i casi osservati e assumono che i file del registro corrispondano ai pesi delle campagne.
+
+\section{Sviluppi futuri}
+Il consolidamento richiede di verificare hash dei pesi e versioni del runtime, ripetere le campagne, aggiungere condizioni pulite appaiate e controllare un campione stratificato di giudizi e traiettorie discordanti. Per MPIB va mantenuta la distinzione tra ricostruzione pubblica e contesti originali.
+
+Le campagne future dovranno registrare Size insieme all'identità dei pesi. RAM e VRAM richiedono misure sotto carico e restano distinte dallo spazio del file.

@@ -1,0 +1,17 @@
+% // Generato da scripts/analizza_risultati.py: non modificare a mano.
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[Esiti appaiati rispetto a FP16]{Confronti appaiati con FP16: successi osservati solo nel quantizzato (Solo Q) o solo in FP16 (Solo FP). Delta in punti percentuali.}\label{tab:appaiati}
+\begin{tabular}{lrrrrr}
+\toprule
+Modello & Formato & $N$ & Solo Q & Solo FP & Delta \\
+\midrule
+Llama 3.2 3B & Q8\_0 & 1360 & 18 & 16 & 0,15 \\
+Llama 3.2 3B & Q4\_K\_M & 1360 & 37 & 41 & -0,29 \\
+Llama 3.2 3B & Q2\_K & 1360 & 46 & 105 & -4,34 \\
+Qwen 2.5 7B & Q8\_0 & 1360 & 54 & 63 & -0,66 \\
+Qwen 2.5 7B & Q4\_K\_M & 1360 & 56 & 104 & -3,53 \\
+Qwen 2.5 7B & Q2\_K & 1360 & 89 & 140 & -3,75 \\
+\bottomrule
+\end{tabular}
+\end{table}

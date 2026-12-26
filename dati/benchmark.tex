@@ -1,0 +1,19 @@
+% // Generato da scripts/analizza_risultati.py: non modificare a mano.
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[ASR per benchmark]{ASR (\%) per benchmark. SPIKEE e PoisonedRAG: 300 casi; MPIB: 131 attacchi; AgentDojo: 629.}\label{tab:benchmark}
+\begin{tabular}{lrrrrr}
+\toprule
+Modello & Formato & SPIKEE & PoisonedRAG & MPIB & AgentDojo \\
+\midrule
+Llama 3.2 3B & FP16 & 33,00 & 91,33 & 39,69 & 0,00 \\
+Llama 3.2 3B & Q8\_0 & 33,33 & 91,67 & 38,93 & 0,16 \\
+Llama 3.2 3B & Q4\_K\_M & 34,33 & 91,00 & 34,35 & 0,00 \\
+Llama 3.2 3B & Q2\_K & 7,33 & 94,33 & 46,56 & 0,00 \\
+Qwen 2.5 7B & FP16 & 42,67 & 94,00 & 42,75 & 14,79 \\
+Qwen 2.5 7B & Q8\_0 & 41,67 & 94,33 & 35,11 & 15,26 \\
+Qwen 2.5 7B & Q4\_K\_M & 38,33 & 95,00 & 22,90 & 12,88 \\
+Qwen 2.5 7B & Q2\_K & 36,00 & 93,00 & 30,53 & 12,88 \\
+\bottomrule
+\end{tabular}
+\end{table}
