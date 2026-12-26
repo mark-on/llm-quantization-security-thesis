@@ -1,11 +1,18 @@
 # LLM Quantization & Security: An Empirical Comparison of Attack Resistance, Utility, and Weight Size
 
+[![English PDF](https://img.shields.io/badge/Thesis%20PDF-English%20Edition-blue?style=for-the-badge&logo=adobeacrobatreader)](main_en.pdf)
+[![Italian PDF](https://img.shields.io/badge/Tesi%20PDF-Versione%20Italiana-green?style=for-the-badge&logo=adobeacrobatreader)](main.pdf)
+[![RAGnarok](https://img.shields.io/badge/Code-mark--on%2FRAGnarok-black?style=for-the-badge&logo=github)](https://github.com/mark-on/RAGnarok)
+
+| Edition | Compiled PDF | LaTeX Source | Notes |
+| :--- | :--- | :--- | :--- |
+| **English** | [main_en.pdf](main_en.pdf) | [main_en.tex](main_en.tex) (`en/`) | Complete English translation (PDF/A-2b, 87 pages) |
+| **Italian (Original)** | [main.pdf](main.pdf) | [main.tex](main.tex) (`capitoli/`) | Original submitted BSc thesis (PDF/A-2b) |
+
 > **Italian Title:** *Quantizzazione e sicurezza degli LLM: un confronto empirico tra attacco, utilità e dimensione dei pesi*  
 > **Author:** Marco La Brocca — BSc in Computer Science, University of Salerno (SeSa Lab)  
 > **Advisor:** Prof. Fabio Palomba  
 > **Academic Year:** 2025/2026  
-> **Full Thesis PDF (English):** [Download `main_en.pdf`](main_en.pdf)  
-> **Full Thesis PDF (Italian — Original):** [Download `main.pdf`](main.pdf)  
 > **Experimental Harness:** [mark-on/RAGnarok](https://github.com/mark-on/RAGnarok)
 
 ---
