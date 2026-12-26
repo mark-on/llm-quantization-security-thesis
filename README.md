@@ -4,7 +4,8 @@
 > **Author:** Marco La Brocca — BSc in Computer Science, University of Salerno (SeSa Lab)  
 > **Advisor:** Prof. Fabio Palomba  
 > **Academic Year:** 2025/2026  
-> **Full Thesis PDF:** [Download `main.pdf`](main.pdf)  
+> **Full Thesis PDF (English):** [Download `main_en.pdf`](main_en.pdf)  
+> **Full Thesis PDF (Italian — Original):** [Download `main.pdf`](main.pdf)  
 > **Experimental Harness:** [mark-on/RAGnarok](https://github.com/mark-on/RAGnarok)
 
 ---
@@ -48,15 +49,19 @@ This Bachelor's thesis presents an empirical study of **Llama 3.2 3B Instruct** 
 
 ```text
 .
-├── main.pdf                  # Compiled thesis PDF (PDF/A-2b)
-├── main.tex                  # Root LaTeX entry point
+├── main_en.pdf               # Compiled thesis PDF — English edition (PDF/A-2b)
+├── main_en.tex               # Root LaTeX entry point (English)
+├── main.pdf                  # Compiled thesis PDF — Italian original (PDF/A-2b)
+├── main.tex                  # Root LaTeX entry point (Italian)
 ├── references.bib            # IEEE-style bibliography
-├── capitoli/                 # Thesis chapters (abstract, intro, SOTA, methodology, results, discussion, appendix)
+├── en/                       # English edition chapters, covermatter, tables, and preamble
+├── capitoli/                 # Italian thesis chapters (abstract, intro, SOTA, methodology, results, discussion, appendix)
 ├── covermatter/              # Title page, SeSa Lab page, tables of contents, university logos
-├── dati/                     # Aggregated JSON results (analisi.json, pareto_size.json, size_modelli.json) & LaTeX tables
+├── dati/                     # Aggregated JSON results (analisi.json, pareto_size.json, size_modelli.json) & Italian LaTeX tables
 ├── figure/generated/         # Vector PDF plots and diagrams included in the thesis
 ├── scripts/                  # Python scripts for statistical analysis, plot generation, and verification tests
-└── assets/                   # Preview PNGs for this README
+├── assets/                   # Preview PNGs for this README
+└── .github/workflows/        # GitHub Actions CI workflow to compile the English PDF
 ```
 
 ---
@@ -66,6 +71,13 @@ This Bachelor's thesis presents an empirical study of **Llama 3.2 3B Instruct** 
 Ensure you have a TeX Live distribution with `pdflatex` and `bibtex` installed:
 
 ```bash
+# English edition
+pdflatex -interaction=nonstopmode main_en.tex
+bibtex main_en
+pdflatex -interaction=nonstopmode main_en.tex
+pdflatex -interaction=nonstopmode main_en.tex
+
+# Italian original
 pdflatex -interaction=nonstopmode main.tex
 bibtex main
 pdflatex -interaction=nonstopmode main.tex
