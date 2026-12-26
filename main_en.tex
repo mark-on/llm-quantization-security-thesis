@@ -1,0 +1,94 @@
+% PDF-A2 metadata
+\begin{filecontents*}[overwrite]{\jobname.xmpdata}
+\Title{Quantization and Security of LLMs: An Empirical Comparison of Attack Resistance, Utility, and Weight Size}
+\Author{Marco La Brocca}
+\Language{en}
+\Subject{Experimental evaluation of Llama and Qwen using RAGnarok}
+\Keywords{LLM\sep quantization\sep prompt injection\sep Pareto}
+\end{filecontents*}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%      DOCUMENT PREAMBLE        %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pdfminorversion=7
+\documentclass[a4paper,12pt,oneside,top=3cm,bottom=3cm,left=3.5cm,right=3.5cm,openright,reqno,table]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{colorprofiles}
+\usepackage[colorlinks,hyperindex,pagebackref,pdfversion=1.7]{hyperref}
+\hypersetup{
+			citecolor=black,
+			filecolor=black,
+			linkcolor=black,
+			urlcolor=black
+}
+\usepackage[a-2b,mathxmp]{pdfx}[2018/12/22]
+\hypersetup{pdfstartview=}
+
+\usepackage{en/packages_en}
+\usepackage{placeins}
+\usepackage{utils}
+
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{2em}
+
+\usepackage[SeSa]{fncychap}
+
+\linespread{1.5}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%         MAIN DOCUMENT         %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% Title page
+\include{en/covermatter/frontespizio}
+
+% SeSa Lab page
+\include{en/covermatter/sesa}
+
+% Abstract
+\renewcommand{\abstractname}{Abstract}
+\include{en/capitoli/abstract}
+
+\frontmatter
+\hypersetup{pageanchor=true}
+
+% Table of contents, list of figures, list of tables
+\include{en/covermatter/indici}
+
+\mainmatter
+
+% Thesis chapters
+\include{en/capitoli/introduzione}
+\include{en/capitoli/stato_dell_arte}
+\include{en/capitoli/metodologia}
+\include{en/capitoli/risultati}
+\include{en/capitoli/discussione}
+\include{en/capitoli/conclusioni}
+
+\appendix
+\renewcommand{\theHchapter}{appendix.\Alph{chapter}}
+\renewcommand{\theHsection}{\theHchapter.\arabic{section}}
+\include{en/capitoli/appendice_risultati}
+
+\backmatter
+
+% IEEE-style bibliography
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\bibliographystyle{IEEEtran}
+\begingroup
+\raggedright
+\Urlmuskip=0mu\relax
+\providecommand{\BIBentryALTinterwordstretchfactor}{4}
+\renewcommand{\BIBentryALTinterwordstretchfactor}{1}
+\bibliography{references}
+\endgroup
+
+\end{document}

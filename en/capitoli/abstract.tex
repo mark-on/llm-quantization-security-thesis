@@ -1,0 +1,13 @@
+\begin{titlepage}
+\begin{abstract}
+
+Quantization reduces the storage space occupied by the weights of a language model, but it does not allow one to infer its security. This thesis compares Llama 3.2 3B Instruct and Qwen 2.5 7B Instruct across the FP16, Q8\_0, Q4\_K\_M, and Q2\_K formats, using RAGnarok to preserve native protocols and evaluation outcomes.
+
+For each configuration, we analyze 2,198 cases across SPIKEE, PoisonedRAG, MPIB, and AgentDojo, distinguishing 1,360 attack cases from control cases. We consider Attack Success Rate (ASR), task completion under attack, and the declared size of the weight files. For MPIB V2, the public reconstruction preserves the structural layout rather than the original payloads.
+
+No uniform degradation of security emerges with compression. Relative to FP16, Q2 reduces the aggregate ASR by 4.34 percentage points for Llama and 3.75 for Qwen, but AgentDojo utility drops from 12.56\% to 8.43\% and from 31.00\% to 12.24\%, respectively. A lower ASR therefore does not equate to a more useful agent.
+
+Pareto analysis separates the trade-offs among security, utility, and weight size without imposing a single winner. Q4 reduces the declared weight footprint by approximately 69\% relative to FP16, with a far smaller loss in utility than Q2. Configuration selection consists in minimizing weight size subject to explicit requirements, while also verifying tasks completed without attack success. The storage comparison remains conditional on the correspondence between registry files and historical campaign weights.
+
+\end{abstract}
+\end{titlepage}

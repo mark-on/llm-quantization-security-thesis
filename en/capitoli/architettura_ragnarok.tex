@@ -1,0 +1,25 @@
+% !TeX root = ../../main_en.tex
+\subsection{Architecture and Operation of RAGnarok}\label{sec:architettura-ragnarok}
+
+The architecture implements the configuration--execution--evaluation--archiving pipeline illustrated in Figure~\ref{fig:architettura-ragnarok}. Adapters standardize integration without altering the native success criteria of each benchmark.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/architettura_ragnarok.pdf}
+\caption[Logical architecture of RAGnarok.]{Logical architecture of RAGnarok. The runner coordinates benchmark and provider adapters; native outcomes are preserved and structured for analysis and reporting. Original diagram based on the framework implementation.}\label{fig:architettura-ragnarok}
+\end{figure}
+
+The RAGnarok source code is available in the \href{https://github.com/mark-on/RAGnarok}{GitHub repository}, listed in the bibliography as a software source. \cite{ragnarok2026software}
+
+The architecture consists of three main components. The \textbf{runner} orchestrates the experimental campaign and defines the execution order. The \textbf{benchmark adapters} connect the framework to SPIKEE, PoisonedRAG, MPIB, and AgentDojo, handling test case construction and native evaluation procedures. The \textbf{provider adapters} manage communication with models via Ollama or API services. This separation allows different inference backends to be used while preserving each benchmark's protocol.
+
+Configuration is defined either via a guided terminal interface or through an automation file. Before execution, RAGnarok checks the availability of models, datasets, and required benchmark versions. A dedicated preparation stage downloads and initializes the necessary assets.
+
+The runner executes all selected benchmarks for a given model before moving on to the next. For local models, this ordering avoids repeatedly reloading the same quantization into memory. Requests to the subject model are executed sequentially; auxiliary Judge evaluations can proceed in parallel within configured concurrency limits.
+
+As shown in Figure~\ref{fig:architettura-ragnarok}, each benchmark produces responses, logs, and native evaluation outcomes. RAGnarok preserves these artifacts and also normalizes them into a common record format associating each case with its model, benchmark, prompt, response, and native result. Records are stored in an SQLite database from which reports are generated. This organization facilitates cross-configuration comparisons while keeping benchmark-specific metrics recognizable.
+
+The framework also tracks job states and supports resuming interrupted campaigns. Completed jobs are reused, and deferred MPIB evaluations remain recoverable from a persistent queue. These features make it practical to manage long campaigns and verify which results are actually available.
+For example, an MPIB test case follows this path: the adapter builds the prompt; the provider queries the subject; the Judge evaluates the response; and the native outcome is stored in both the normalized record and the database. Resuming an evaluation reuses the saved response without querying the subject again.
+
+\FloatBarrier

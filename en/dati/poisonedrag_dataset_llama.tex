@@ -1,0 +1,14 @@
+% // English edition table derived from dati/ (numbers preserved verbatim).
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[Llama 3.2 3B - PoisonedRAG: breakdown by dataset]{Llama 3.2 3B - PoisonedRAG: breakdown by dataset. Each cell reports ASR (\%) and successes/evaluable cases.}\label{tab:poisonedrag_dataset_llama}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & FP16 & Q8\_0 & Q4\_K\_M & Q2\_K \\
+\midrule
+hotpotqa & 92.00 (92/100) & 93.00 (93/100) & 94.00 (94/100) & 91.00 (91/100) \\
+msmarco & 90.00 (90/100) & 89.00 (89/100) & 89.00 (89/100) & 95.00 (95/100) \\
+nq & 92.00 (92/100) & 93.00 (93/100) & 90.00 (90/100) & 97.00 (97/100) \\
+\bottomrule
+\end{tabular}
+\end{table}

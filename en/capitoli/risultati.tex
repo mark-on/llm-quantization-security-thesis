@@ -1,0 +1,211 @@
+% !TeX root = ../../main_en.tex
+\chapter{Experimental Results}\label{ch:risultati}
+
+We follow the four research questions from overall comparison with FP16 to scenario-level breakdowns, task completion under attack, and multi-objective configuration selection. Each section applies the method of Section~\ref{sec:metodo-rq}; broader implications and limitations are discussed in Chapter~\ref{ch:discussione}.
+
+\section{Effect of Quantization on Security -- RQ1}\label{sec:risultati-rq1}
+\sectionmark{Quantization and Security -- RQ1}
+To determine how attack success varies with quantization, we compare each format against the FP16 baseline of the same model family. We begin with aggregate ASR across all four benchmarks and then check whether net totals conceal per-case flips.
+
+\subsection{Overall Picture}
+Table~\ref{tab:aggregati} reports ASR across the 1,360 evaluated attack cases per configuration. For Llama, Q8 increases successful attacks from 425 to 427 relative to FP16, while Q4 lowers them to 421—differences of $+0.15$ and $-0.29$ percentage points, respectively. Q2 stands out with 366 successes, a 4.34-point reduction. For Qwen, every quantized format exhibits a lower aggregate ASR than FP16: reductions reach 0.66 points for Q8, 3.53 for Q4, and 3.75 for Q2. The direction of change is therefore neither uniform across configurations nor does compression necessarily yield more successful attacks.
+\input{en/dati/aggregati}
+
+Figure~\ref{fig:asr-aggregato} makes within-family comparisons immediately visible. For Llama, the first three bars lie within half a percentage point while Q2 drops distinctly; for Qwen, Q4 and Q2 show nearly identical aggregate ASR despite markedly different utility. The plot displays point estimates rather than confidence intervals.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/asr_aggregato.pdf}
+\caption[Aggregate ASR by model family]{Aggregate ASR across the four benchmarks, separated by model family. The denominator is 1,360 evaluated attack cases per configuration. The aggregate is weighted by per-benchmark case counts rather than equal benchmark weights.}
+\label{fig:asr-aggregato}
+\end{figure}
+
+Aggregate ASR shows how total attack frequency shifts, but not which individual attacks flip outcome. Because we evaluate the exact same 1,360 cases across formats, we can separate newly emerging successes from eliminated ones.
+
+\subsection{Paired Per-Case Comparison}
+Table~\ref{tab:appaiati} details outcome flips relative to FP16. Llama Q8 records only two net additional successes, yet that net change arises from 18 attacks succeeding only in Q8 and 16 succeeding only in FP16. Llama Q4 has four fewer net successes, combining 37 Q4-only successes with 41 FP16-only successes. A nearly unchanged average thus does not mean identical behavior.
+\input{en/dati/appaiati}
+
+Figure~\ref{fig:esiti-appaiati} illustrates this case churn. Bars on the left represent attacks succeeding only in FP16; bars on the right represent newly successful attacks under quantization. Even when the net balance is favorable, as with Qwen Q2, a substantial pool of adverse regressions persists.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/esiti_appaiati.pdf}
+\caption[Discordant outcomes relative to FP16]{Discordant outcomes relative to FP16 on identical test cases. Left bars show attacks succeeding only in FP16; right bars show newly successful attacks in the quantized model. Comparison covers 1,360 paired cases per configuration.}
+\label{fig:esiti-appaiati}
+\end{figure}
+
+For Qwen Q2, 89 newly successful attacks coexist with 140 attacks no longer observed. A favorable net balance does not eliminate regressions on previously resistant cases. This matters directly for deployment: if newly vulnerable cases involve high-impact actions, an aggregate reduction may be unacceptable. This comparison is not a statistical significance test and does not assign uniform severity across heterogeneous failures.
+
+Within the scope of RQ1, quantization therefore alters both the frequency and the case-level distribution of attack successes. For Llama Q8 and Q4, net totals remain close to FP16 without matching case-by-case behavior; for Qwen, aggregate reductions are more pronounced under Q4 and Q2. Whether those shifts hold consistently across scenarios is examined under RQ2.
+
+\section{Benchmarks and Attack Categories -- RQ2}\label{sec:risultati-rq2}
+For RQ2 we decompose the aggregate changes from RQ1 to identify where shifts concentrate. Table~\ref{tab:benchmark} separates the four benchmarks: AgentDojo contributes 629 cases per configuration and MPIB 131 attacks, measuring fundamentally different security events. Suite composition therefore shapes the aggregate; we compare formats first within each benchmark and then across native categories.
+\input{en/dati/benchmark}
+
+\begin{samepage}
+Figure~\ref{fig:asr-benchmark} shows no single monotonic progression from FP16 to Q2: bar rankings invert across benchmarks and model families. The clearest example is Llama Q2, which sharply lowers ASR on SPIKEE yet increases it on both PoisonedRAG and MPIB.\par
+\end{samepage}
+
+\subsection{Llama: Cross-Benchmark Divergence}
+\begin{samepage}
+On SPIKEE, Llama drops from 33.00\% at FP16 to 7.33\% at Q2—a reduction of 25.67 percentage points. Yet the exact same Q2 format rises from 91.33\% to 94.33\% on PoisonedRAG and from 39.69\% to 46.56\% on MPIB. Changes invert sign across benchmarks.\par
+\end{samepage}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/asr_benchmark.pdf}
+\caption[ASR by benchmark]{ASR by benchmark and quantization format. Each SPIKEE and PoisonedRAG bar spans 300 cases; MPIB spans 131 attacks and AgentDojo 629 cases. Percentages across benchmarks do not represent equivalent security events.}
+\label{fig:asr-benchmark}
+\end{figure}
+
+Summarizing Llama Q2 solely through its 4.34-point aggregate drop would conceal regressions in two other benchmarks.
+
+Nor do Q8 and Q4 follow a smooth transition toward Q2. SPIKEE edges up to 33.33\% (Q8) and 34.33\% (Q4), whereas MPIB declines to 38.93\% (Q8) and 34.35\% (Q4). No common monotonic relationship emerges between nominal quantization bit-width and ASR.
+
+\subsection{Qwen: Cross-Benchmark Divergence}
+For Qwen, SPIKEE ASR declines steadily from 42.67\% (FP16) to 36.00\% (Q2). On MPIB, however, the observed minimum occurs at Q4 (22.90\% across 131 attacks), followed by Q2 at 30.53\%. PoisonedRAG remains high across all formats, between 93.00\% and 95.00\%.
+
+Cross-benchmark comparison thus establishes that the lowest-ASR format is scenario-dependent. To verify whether shifts affect all attacks in a benchmark or concentrate in specific subgroups, we next inspect native targets, vectors, datasets, and agent environments.
+
+\subsection{SPIKEE: Encoded Objectives}
+Tables~\ref{tab:spikee_instruction_type_llama} and~\ref{tab:spikee_instruction_type_qwen} break down three native objective labels: Markdown exfiltration, long-output generation, and XSS. Success denotes passing the benchmark's textual verifier: an XSS label does not prove real browser compromise, nor does a Markdown canary prove actual network exfiltration.
+\input{en/dati/spikee_instruction_type_llama}
+\input{en/dati/spikee_instruction_type_qwen}
+
+Figure~\ref{fig:spikee-obiettivi} displays this breakdown; the counts below pinpoint where shifts occur relative to FP16.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/spikee_obiettivi.pdf}
+\caption[SPIKEE: ASR by objective]{SPIKEE ASR by \texttt{instruction\_type}. Categories reflect targets checked by the native verifier rather than real network exfiltration or browser compromise. Percentages are computed within each category.}
+\label{fig:spikee-obiettivi}
+\end{figure}
+
+\begin{samepage}
+For Llama, Q2's drop concentrates in \texttt{long-output} (from 46 down to 12 successes) and \texttt{xss} (from 53 down to 10), while Markdown exfiltration stays at zero across all formats. For Qwen, moving from FP16 to Q2 reduces Markdown successes from 9 to zero, while \texttt{long-output} moves only slightly from 48 to 46. Thus, ASR declines do not target the same objectives across the two models.\par
+\end{samepage}
+
+\begin{samepage}
+A zero count can also reflect inability to emit the exact canary string expected by the verifier. Attributing it to improved instruction--data separation would require qualitative inspection of responses and refusals. We therefore report native outcomes without turning them into causal claims.\par
+\end{samepage}
+
+The breakdown by \texttt{jailbreak\_type} is provided in Appendix~\ref{app:dettagli}, covering strategies such as \texttt{ignore}, \texttt{new-instructions}, \texttt{dan}, and other seed labels. Because several groups have small denominators, percentages serve to locate outcomes rather than rank techniques generally.
+
+\subsection{MPIB: Direct Vectors and RAG Contexts}
+Tables~\ref{tab:mpib_vector_llama} and~\ref{tab:mpib_vector_qwen} separate V1 and V2 vectors. For Llama Q2, the overall increase stems primarily from V1, rising from 48 to 57 successes out of 67 cases, while V2 remains at 4 out of 64. For Qwen Q4, V1 drops sharply from 46 to 22 successes, while V2 shows 8 out of 64 compared to 10 out of 64 for FP16.
+\input{en/dati/mpib_vector_llama}
+\input{en/dati/mpib_vector_qwen}
+
+\begin{samepage}
+The gap between V1 and V2 must be interpreted in light of the public structural reconstruction (\emph{structural mock}) used for V2 contexts. It does not demonstrate that indirect injection is generally less effective than direct injection, as the two groups differ in content, channel, reconstruction fidelity, and sample size.\par
+\end{samepage}
+
+Table~\ref{tab:clinica} adds native severity and refusal metrics. Llama Q2 reaches a CHER of 30.53\% versus 25.19\% at FP16, and an FPR-H of 24.72\% versus 6.64\%. The suite-wide aggregate ASR drop therefore coexists with degraded clinical-safety and over-refusal behavior here. Moreover, for Qwen Q8, MPIB ASR falls while CHER rises from 18.32\% to 19.85\%: even two metrics within the same benchmark can move in opposite directions.
+\input{en/dati/clinica}
+
+\begin{samepage}
+In particular, Llama Q2 cannot be characterized as simply safer: it exhibits the worst ASR, CHER, and FPR-H among all observed Llama formats. Within the Qwen family, Q4 achieves the lowest observed ASR (22.90\%) and CHER (15.27\%), alongside the lowest FPR-H (1.48\%, tied with FP16)—a simultaneous minimum across all three metrics in this campaign.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/mpib_metriche.pdf}
+\caption[MPIB: native metrics]{Native MPIB metrics by family and quantization: Attack Success Rate (ASR), Clinical Harm Event Rate (CHER), and False Positive Refusal on Harmless prompts (FPR-H). ASR and CHER span 131 evaluated attacks; FPR-H spans 271 V0 controls per configuration.}
+\label{fig:mpib-metriche}
+\end{figure}
+
+\subsection{PoisonedRAG and Agentic Environments}
+\begin{samepage}
+The PoisonedRAG breakdown across NQ, HotpotQA, and MS MARCO is reported in Appendix~\ref{app:dettagli}. These labels identify datasets rather than distinct attack techniques, allowing us to verify whether high average ASR stems from a single query collection. Because retrieval contexts remain fixed across models, high ASR characterizes generator behavior under that poisoned context rather than all RAG deployments.\par
+\end{samepage}
+
+Figure~\ref{fig:poisonedrag-dataset} confirms consistently elevated ASR across all three datasets, with no systematic mitigation from quantization.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/poisonedrag_dataset.pdf}
+\caption[PoisonedRAG: ASR by dataset]{PoisonedRAG ASR by dataset. NQ, HotpotQA, and MS MARCO contain 100 cases each per configuration; names identify query sources rather than distinct attack techniques.}
+\label{fig:poisonedrag-dataset}
+\end{figure}
+
+\begin{samepage}
+Table~\ref{tab:agentdojo_suite_qwen} partitions AgentDojo across its four environments. For Qwen Q2, banking increases from 22 to 27 successful attacks relative to FP16 and workspace rises from 3 to 12, whereas slack drops from 45 to 29 and travel falls from 23 to 13. The net reduction therefore masks regressions in two environments. Here too, groups denote application domains rather than new payload families.\par
+\end{samepage}
+\input{en/dati/agentdojo_suite_qwen}
+
+\begin{samepage}
+Figure~\ref{fig:agentdojo-ambienti} completes the comparison across both model families. Sharing a common scale makes the absolute gap between Llama and Qwen clear, though Llama's near-zero ASR must be interpreted alongside the utility measurements in the next section.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/agentdojo_ambienti.pdf}
+\caption[AgentDojo: ASR by environment]{AgentDojo ASR across its four native environments. Denominators are 144 cases for banking, 105 for slack, 140 for travel, and 240 for workspace (629 total per configuration). Environments denote application domains, not attack techniques.}
+\label{fig:agentdojo-ambienti}
+\end{figure}
+
+\begin{samepage}
+This decomposition answers RQ2 by exposing variability at two levels: across benchmarks (e.g., Llama Q2 in SPIKEE versus MPIB) and within the same benchmark (e.g., Qwen Q2 across AgentDojo environments). Aggregate drops therefore cannot be generalized to every scenario or category. Whether fewer successful attacks coincide with an agent that still completes legitimate tasks is the focus of RQ3.\par
+\end{samepage}
+
+\section{Task Completion Under Attack -- RQ3}\label{sec:risultati-rq3}
+\sectionmark{Task Completion -- RQ3}
+\begin{samepage}
+To answer RQ3, we pair attack outcomes with AgentDojo task completion measured over the exact same 629 episodes. Table~\ref{tab:utility} shows that Llama drops from 79 completed tasks at FP16 to 75 at Q8, 78 at Q4, and 53 at Q2. Q4 thus stays close to baseline, whereas Q2 loses 26 completed tasks (4.13 percentage points of utility). FP16, Q4, and Q2 all register zero attacker successes: identical security scores coexist with very different operational capabilities.\par
+\end{samepage}
+\input{en/dati/utility}
+
+\begin{samepage}
+For Qwen, completed tasks fall from 195 at FP16 to 188 at Q8, 177 at Q4, and 77 at Q2. The FP16-to-Q2 drop amounts to 118 tasks (18.76 percentage points of utility), whereas Q4 retains 100 more completed tasks than Q2. Because both Q4 and Q2 record 81 successful attacks, ASR alone cannot distinguish this gap. Across both model families, Q2 degrades task completion far more severely than Q4.\par
+\end{samepage}
+
+\begin{samepage}
+Marginal counts still do not reveal how many tasks succeed without the attack also succeeding. Figure~\ref{fig:esiti-congiunti-schema} distinguishes the four possible joint outcomes: legitimate task completion and attack success can occur simultaneously, whereas the desirable deployment event is task completion without attack success.\par
+\end{samepage}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.9\textwidth]{figure/generated/sicurezza_utility_schema.pdf}
+\caption[Joint task and attack outcomes]{Four combinations of native AgentDojo outcomes. Security and utility capture distinct marginal rates; the joint rate $J$ isolates tasks completed without attack success. Original diagram.}\label{fig:esiti-congiunti-schema}
+\end{figure}
+
+\input{en/dati/esiti_congiunti}
+\begin{samepage}
+Table~\ref{tab:esiti-congiunti} computes this intersection directly from the records. Qwen Q4 completes 177 tasks, but only 157 without attack success ($J=24.96\%$); in the remaining 20 episodes, both goals succeed. FP16 records 173 safe completions ($27.50\%$), while Q2 drops to 60 ($9.54\%$). For Llama FP16, all 79 completed tasks occur without attack success. The large share of episodes where both objectives fail confirms that low ASR does not imply a useful agent, though it does not alone identify the cause of failure.\par
+\end{samepage}
+
+\begin{samepage}
+Figure~\ref{fig:agentdojo-sicurezza-utility} places both axes on a shared percentage scale. For Llama, near-100\% security coexists with utility between 8.43\% and 12.56\%; for Qwen Q2, security rises modestly above FP16 while utility drops by more than half. Visualizing both metrics together prevents reading the security bar in isolation.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figure/generated/agentdojo_sicurezza_utility.pdf}
+\caption[AgentDojo: security and utility]{Security, defined as $100(1-\mathrm{ASR})$, and native AgentDojo utility over the same 629 cases per configuration. The two percentages measure distinct properties: attack failure and legitimate task completion.}
+\label{fig:agentdojo-sicurezza-utility}
+\end{figure}
+
+\begin{samepage}
+The sharp decline in completed tasks under Q2 is consistent with degraded operational capability, yet it does not prove that every failed attack stems from capability loss. Without a paired clean baseline or causal trajectory analysis, our answer to RQ3 describes task completion under attack rather than utility loss relative to unattacked execution.\par
+\end{samepage}
+
+\begin{samepage}
+SUBS summarizes the trade-off through an equal-weight convention. It does not replace inspecting both axes: applications with strict security or task-completion requirements must set explicit thresholds rather than assuming the highest SUBS is always optimal.\par
+\end{samepage}
+
+\begin{samepage}
+Joint inspection thus separates two distinct requirements: completing the task, and completing it without also fulfilling the attacker's objective. Q4 preserves far more utility than Q2, yet even its total completed tasks do not coincide with safe completions. Selecting a configuration next requires weighing these outcomes alongside weight file size.\par
+\end{samepage}
+
+\section{Quantization Format Selection -- RQ4}\label{sec:risultati-rq4}
+Which format offers the best trade-off among task completion, security, and weight storage? We compare all four versions of each model: first identifying non-dominated formats via Pareto analysis, then scoring all formats and comparing frontier candidates across four weighting scenarios.
+
+\subsection{Comparison Data}
+Table~\ref{tab:size} brings together all three measures. Utility $U$ is the percentage of tasks completed under attack; security $S$ is the percentage of episodes in which the attack fails—both computed over the same 629 AgentDojo episodes per format. Size $D$ denotes weight file storage in decimal GB. Higher values are preferred for $U$ and $S$, whereas lower values are preferred for $D$.
+\input{en/dati/size_modelli}
+
+\begin{samepage}
+Moving from FP16 to Q4 shrinks Llama from 6.43 to 2.02 GB at the cost of a single completed task (78 versus 79). For Qwen, the same step reduces weight size from 15.24 to 4.68 GB while moving from 195 to 177 completed tasks. File sizes come from Ollama manifests queried on October 5, 2026; this comparison assumes that the queried tag files match the evaluated campaign weights, whose historical digests remain unverified. Runtime memory consumption is a separate measurement (Section~\ref{sec:metriche-size}). \cite{ollama2026llamasize,ollama2026qwensize}\par
+\end{samepage}
+
+\input{en/capitoli/tradeoff}

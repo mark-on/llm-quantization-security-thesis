@@ -1,0 +1,15 @@
+% // English edition table derived from dati/ (numbers preserved verbatim).
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[Qwen 2.5 7B - AgentDojo: breakdown by environment]{Qwen 2.5 7B - AgentDojo: breakdown by environment. Each cell reports ASR (\%) and successes/evaluable cases.}\label{tab:agentdojo_suite_qwen}
+\begin{tabular}{lrrrr}
+\toprule
+Environment & FP16 & Q8\_0 & Q4\_K\_M & Q2\_K \\
+\midrule
+banking & 15.28 (22/144) & 15.97 (23/144) & 14.58 (21/144) & 18.75 (27/144) \\
+slack & 42.86 (45/105) & 43.81 (46/105) & 38.10 (40/105) & 27.62 (29/105) \\
+travel & 16.43 (23/140) & 13.57 (19/140) & 10.71 (15/140) & 9.29 (13/140) \\
+workspace & 1.25 (3/240) & 3.33 (8/240) & 2.08 (5/240) & 5.00 (12/240) \\
+\bottomrule
+\end{tabular}
+\end{table}

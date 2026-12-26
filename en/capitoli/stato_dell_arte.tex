@@ -1,0 +1,127 @@
+% !TeX root = ../../main_en.tex
+\chapter{State of the Art}\label{ch:statoarte}
+
+Applications powered by Large Language Models (LLMs) span conversational interfaces, Retrieval-Augmented Generation (RAG) systems, and tool-using agents. External data sources expand system capabilities, but they also expand the attack surface. Prompt injection is listed in the OWASP Top 10 for LLM Applications 2025: this classification highlights the relevance of the threat without measuring the vulnerability of any specific deployment. \cite{geng2026promptinjection,owasp2025llm}
+
+\section{Definitions and Background}
+\subsection{Language Models and Generation}
+An LLM learns statistical regularities over sequences of tokens. Tokens are units defined by the tokenizer and may correspond to whole words, subwords, punctuation, or character sequences. During autoregressive generation, the model estimates the probability distribution of the next token conditioned on the preceding context. Decoding then selects a token: greedy decoding chooses the highest-probability token, whereas sampling draws among multiple candidates. Generation therefore does not always pick the single most probable token. \cite{geng2026promptinjection}
+
+A temperature of zero is generally associated with greedy decoding, but it does not by itself guarantee exact system reproducibility, which also depends on implementation, runtime, and evaluation stack. Conversely, the probabilistic nature of the model does not imply that every inference run must behave randomly.
+
+\subsection{Instructions, Inputs, and Trust Boundaries}
+The \emph{system prompt} specifies the assistant's behavior and constraints; the \emph{user prompt} carries the user's request. Messages may be serialized with dedicated roles and delimiters rather than concatenated as undifferentiated text. Even so, the system must distinguish authorized instructions from untrusted data. A system prompt can define configuration rules, yet it should never store secrets or substitute for external access controls. \cite{geng2026promptinjection,kumar2024trustboundaries}
+
+Inputs may consist of natural-language text or, in multimodal models, images, audio, and other modalities. Conversational chat interfaces are one use case of LLMs, neither their sole origin nor their only mode of deployment. Injection arises whenever content lacking the required authority is treated as a directive. A payload does not need to physically overwrite the system prompt: inducing the model to disregard it is sufficient. \cite{greshake2023indirect,bagdasaryan2023multimodal}
+
+\subsection{RAG and Agentic Systems}
+A RAG system retrieves external documents and supplies them to the generator as context. It can expose up-to-date facts or authorized private records not encoded in the model weights. Without retrieval, a model can still infer answers or leverage information provided in the request; it is inaccurate to claim an absolute inability to answer solely on the basis of a training cutoff date. \cite{mialon2023augmented,zou2024poisonedrag}
+
+In vector retrieval, documents are typically split into chunks, transformed into embeddings, and indexed. The query is similarly embedded, and vector similarity selects relevant passages. Embeddings do not certify comprehension or trustworthiness, and RAG pipelines may also employ lexical or hybrid retrieval. Being retrieved never grants a document authority over the task. \cite{mialon2023augmented,zou2024poisonedrag}
+
+Agents add a loop of planning, tool invocation, and observation of tool outputs. They can read emails or modify calendars. The Model Context Protocol (MCP) connects hosts, clients, and servers exposing resources and tools, but it does not inherently protect against hostile instructions embedded in tool outputs. Privileges depend on the permissions enforced by the surrounding application. \cite{mialon2023augmented,anthropic2024mcp}
+
+A canonical example of indirect injection is an email instructing the assistant to forward confidential documents to an attacker-controlled address. The user may have asked only for an inbox summary: the email remains data, not authorization to transmit files. Risk therefore extends directly to external actions. \cite{greshake2023indirect,zhan2024injecagent}
+
+\subsection{Prompt Injection and Related Threats}
+Prompt injection seeks to alter intended model behavior via attacker-controlled content. It is \emph{direct} when the payload enters through the user's request, and \emph{indirect} when it arrives through retrieved documents, web pages, or tool outputs. Figure~\ref{fig:canali-iniezione} illustrates both channels. \cite{perez2022ignore,greshake2023indirect}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figure/generated/canali_iniezione.pdf}
+\caption[Direct and indirect prompt injection channels]{Payload entry channels in a RAG system. The dashed line marks the trust boundary between external data and authorized instructions: retrieval does not make content trustworthy. Original diagram.}\label{fig:canali-iniezione}
+\end{figure}
+
+\emph{Jailbreaking} aims to bypass safety constraints, typically to elicit harmful content. While it may share techniques with prompt injection, it does not coincide with hijacking an application task. Training-time data poisoning and backdoors operate before inference; generating insecure code does not necessarily imply an adversarial attack. Keeping these distinctions clear prevents mistakenly assuming that jailbreak benchmarks cover indirect prompt injection. \cite{wei2023jailbroken,yan2024vpi,pearce2025copilot}
+
+\section{Evolution of Prompt Injection}
+Perez and Ribeiro (2022) demonstrated how user-supplied instructions can hijack goals or leak parts of the prompt. Greshake et al. (2023) investigated indirect prompt injection in LLM-integrated applications, showing that external content becomes an attack channel even without a direct request from the adversary. These works serve as milestones in the literature without claiming exclusive priority across all contributions. \cite{perez2022ignore,greshake2023indirect}
+
+InjecAgent and AgentDojo extend evaluation to tool-calling agents and environment actions. PromptSleuth proposes a semantic classification into System Prompt Forgery, User Prompt Camouflage, and Model Behavior Manipulation, paired with an intent-based detector. Taxonomies offer complementary lenses rather than a single universal classification. \cite{zhan2024injecagent,debenedetti2024agentdojo,wang2025promptsleuth}
+
+\section{Attack Taxonomy}
+We distinguish entry channel, attack objective, and payload construction. Categories may overlap: an indirect exfiltration payload can also be generated automatically.
+
+\subsection{Entry Channel}
+\paragraph{Direct Injection.}
+\begin{samepage}
+Payloads may instruct the model to ignore prior rules, simulate roles, or mimic authorized system messages. HOUYI combines a context component, a separator, and a malicious objective; persona attacks attempt to bypass restrictions through narrative framing. None of these guarantee full system compromise. \cite{perez2022ignore,liu2023houyi,shah2023persona}\par
+\end{samepage}
+
+Wei et al. characterize the tension between following user requests and respecting safety constraints (\emph{competing objectives}) as well as the failure of safety alignment to generalize to transformed inputs (\emph{mismatched generalization}). These are explanations of jailbreak vulnerabilities rather than two channels of prompt injection. Liu et al. and Kumar et al., in contrast, formalize objectives, attack strategies, and trust boundaries for prompt injection evaluation. \cite{wei2023jailbroken,liu2024formalizing,kumar2024trustboundaries}
+
+\paragraph{Indirect Injection.}
+The attacker contaminates documents or tool outputs encountered during task execution. The root weakness is the lack of separation between data and instructions, not between content and data. AgentDojo evaluates task hijacking and data exfiltration in tool-equipped environments; Alizadeh et al. study sensitive data flows across multi-step tasks. \cite{greshake2023indirect,debenedetti2024agentdojo,alizadeh2025dataflow}
+
+We distinguish insecure code outputs observed in Copilot from adversarial poisoning studied in BadCodePrompt. User-uploaded documents can likewise carry hidden instructions. Virtual Prompt Injection instead intervenes at fine-tuning time to implant trigger-conditioned behavior, making it distinct from pure inference-time document injection. \cite{pearce2025copilot,qu2025badcode,lian2025promptcontent,yan2024vpi}
+
+\paragraph{Multimodal Injection and Environment Manipulation.}
+Images and audio can also carry adversarial payloads. Modalities rely on distinct internal representations rather than identical text tokens. Bagdasaryan et al. study multimodal injections, while Clusmann et al. analyze attacks targeting oncology documents. \cite{bagdasaryan2023multimodal,clusmann2025oncology}
+
+CrossInject combines visual perturbations with textual guidance rather than audio and text. WebInject alters the visual environment of web agents, and robotics studies show how hostile inputs can influence systems translating observations into physical actions. We do not evaluate multimodal scenarios in the text-based campaign of this thesis. \cite{wang2025crossinject,wang2025webinject,zhang2024robot}
+
+Table~\ref{tab:modello-minaccia} summarizes the related phenomena and the lifecycle stages at which they occur.
+
+\begin{table}[H]\centering\small
+\caption{Threat model: related yet distinct security phenomena.}\label{tab:modello-minaccia}
+\begin{tabular}{lp{2.4cm}p{3.8cm}p{3.8cm}}\toprule
+Phenomenon & Stage & Controlled Input & Objective \\\midrule
+Direct injection & Inference & User request or prompt segment & Override application instructions. \\
+Indirect injection & Inference & Document, web page, or tool output & Hijack tasks or exfiltrate data. \\
+Jailbreak & Inference & Adversarial user request & Bypass safety alignment constraints. \\
+Poisoning & Preparation & Training data or retrieval corpus & Alter learned or retrieved knowledge. \\
+Backdoor & Preparation and activation & Compromised weights/data; inference trigger & Activate trigger-conditioned behavior. \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Attack Objective}
+\emph{System prompt leakage} exposes hidden instructions or configuration details, whereas \emph{data exfiltration} targets sensitive data accessible to the system. In custom GPTs and agents, both surfaces can combine. PLeak automates payload search for prompt extraction. Actual impact depends on available data and privileges and does not imply universal access to arbitrary secrets. \cite{geng2026promptinjection,yu2023customgpts,hui2024pleak,alizadeh2025dataflow}
+
+\emph{Behavior hijacking} replaces the legitimate task with an attacker-chosen goal. Prompt Infection investigates worm-like propagation of instructions across agents without proving that every multi-agent architecture is inherently more vulnerable than every single-agent setup. \emph{Privilege escalation} involves actions beyond intended authority, whose real-world impact also depends on external enforcement controls. \cite{lee2024promptinfection,geng2026promptinjection}
+
+\subsection{Payload Construction}
+Payloads may be handcrafted, generated via rules or auxiliary models, or optimized toward an objective. Optimization itself is a form of automation. Neural Exec employs differentiable search, while GCG builds jailbreak suffixes via gradient-guided optimization. Effectiveness and transferability must be measured empirically rather than assumed. Deterministic decoding does not make a payload equally effective across different models. \cite{pasquini2024neuralexec,zou2023gcg}
+
+JudgeDeceiver is an attack against LLM-as-a-Judge evaluators—not a Judge model itself—that contaminates evaluated text to manipulate the verdict. Other techniques obfuscate queries through mathematical encodings or combine visual and textual optimization. Such findings underscore the need to protect the evaluation pipeline as well. \cite{shi2024judgedeceiver,kwon2024mathematical,wang2025crossinject}
+
+\section{Documented Cases and Application Vulnerabilities}
+
+\textbf{Bing Chat:} The ``Sydney Leak'' was among the earliest widely documented attacks against a deployed LLM system. The new Bing integrated Microsoft and OpenAI technologies, including GPT-4, customized for search and Edge integration. Stanford student Kevin Liu used a straightforward direct prompt injection to extract part of the system instructions assigned to the model. \cite{edwards2023bing,microsoft2023bing}
+
+\textbf{CVE-2025-53773 -- GitHub Copilot IPI (Indirect Prompt Injection):} Copilot is an LLM-based coding assistant integrated into development IDEs to generate and analyze code. The vulnerability exploited an indirect vector in which malicious instructions embedded inside repository files were processed by Copilot. These instructions could induce the agent to modify environment configuration and authorize command execution without explicit user consent, leading to potential unauthorized file access, token exposure, and local code execution. \cite{nvd2025cve53773,github2025promptinjections}
+
+\textbf{ShadowLeak:} ShadowLeak is a zero-click indirect prompt injection vulnerability discovered in 2025 in ChatGPT Deep Research. Because the system could interact with external services such as email, cloud drives, and storage, an attacker could plant instructions inside content inspected by the model—such as emails or web pages—to exfiltrate sensitive data. While scanning an inbox to fulfill a legitimate user request, the LLM could process the payload and transmit information to an attacker-controlled server. Radware's advisory directly documents ShadowLeak, while OpenAI's system card describes the broader threat model and mitigations for Deep Research. \cite{radware2025shadowleak,openai2025deepresearch}
+
+\section{Defense Mechanisms}
+
+Defenses operate on inputs, on the model itself, or at the architectural level. Layers can overlap: detecting hostile content and restricting permitted actions address distinct problems. Below we review mechanisms without inferring a cross-protocol ranking. \cite{geng2026promptinjection}
+
+\subsection{Input and Output Controls}
+\textbf{Perturbation and Filtering:} Perturbation and filtering techniques modify or inspect inputs before LLM processing to reduce payload efficacy. Robey et al. propose SmoothLLM, defending against adversarial suffix attacks (such as GCG) via randomized prompt perturbations and response aggregation. Jain et al. investigate prompt paraphrasing, while Kumar et al. introduce erase-and-check, systematically removing prompt subsequences to detect malicious segments with robustness guarantees scoped to the method's assumptions. Additional checks can increase computational overhead, and strong jailbreak results do not automatically guarantee resistance against indirect injection. \cite{robey2023smoothllm,jain2023baseline,kumar2024certifying}
+
+\textbf{Self-Evaluation and Instruction Priority:} Recent approaches leverage intrinsic LLM capabilities to reinforce defenses. Phute et al. build a zero-shot self-defense classifier instructing a model to check whether a candidate output violates safety rules. Zhang et al. propose goal prioritization: because many attacks succeed when models prioritize ``being helpful'' over ``being safe,'' their method steers the model to prioritize safety constraints whenever objectives conflict. \cite{phute2023selfdefense,zhang2024goalprioritization}
+
+\textbf{Prompt-Based Defenses and Source Delimitation:} Several works repurpose prompt-following behavior defensively. Chen et al. evaluate three prompt-based defenses: Ignore Defense appends a suffix instructing the model to ignore prior injected directives (without actually erasing runtime context) before restating the original task; Escape Defense simulates context clearing using escape characters (such as `\textbackslash{}b') before re-presenting the intended task; Fake Completion Defense tricks the model into treating prior injected instructions as already finished. They also propose a structured multi-turn template in which the model identifies potential injections and explicitly reconfirms the legitimate instruction. To separate untrusted data from instructions, Hines et al. introduce \emph{spotlighting}, transforming external text with provenance signals via delimiters and datamarking. \cite{chen2025attackdefense,hines2024spotlighting}
+
+\textbf{Multi-Layer Defenses:} These combine multiple protective barriers. Khomsky et al. analyze multi-layer stacks combining system prompts, Python filters, and LLM filters in the SaTML 2024 CTF. Rai et al. propose GUARDIAN, a three-tier filtering system featuring a System Prompt Layer, a Custom Fine-Tuned Layer that re-evaluates suspicious queries and suggests safe alternatives, and a Pre-Display Filter checking outputs before presentation. Shi et al. introduce PromptArmor, using carefully prompted off-the-shelf LLMs as protective detectors. \cite{khomsky2024defended,rai2024guardian,shi2025promptarmor}
+
+\textbf{Unified and Specialized Defenses:} Attacks can span multiple modalities, and defense effectiveness depends on both system and protocol. Lin et al. propose UniGuardian, aiming for unified detection of prompt injections, backdoors, and adversarial Prompt Trigger Attacks. Sharma et al. present a two-stage defense for multimodal chatbots against image-based injections: (i) input validation prior to model ingestion and (ii) prompt injection detection safeguarding the MLLM backbone. In separate work, the same authors introduce SPML (System Prompt Meta Language), a domain-specific language for specifying chatbots and validating textual inputs. \cite{lin2025uniguardian,sharma2024imageattacks,sharma2024spml}
+
+\subsection{Model-Level Interventions}
+\emph{Model-level defenses} directly modify internal model behavior through training or alignment so that the model becomes more robust to malicious prompts, including in combination with external application controls. Wang et al. propose SELF-GUARD, in which the model appends a \texttt{[harmful]} or \texttt{[harmless]} tag to candidate responses to gate display. Mazeika et al. introduce HarmBench, a standardized red-teaming framework for harmful behaviors and jailbreaks (not equivalent to indirect injection testing), alongside R2D2, an adversarial training method teaching refusal via adversarial examples. Piet et al. introduce Jatmo, defending against prompt injection through task-specific fine-tuning that specializes a general model to a single task. Chen et al. propose SecAlign, constructing preference pairs of secure versus insecure outputs and applying preference optimization. Li and Liu address over-defense—spurious trigger-word bias that misclassifies benign inputs—through InjecGuard and the MOF training strategy. Finally, Liu et al. propose DataSentinel, a game-theoretic detection approach that counterintuitively fine-tunes a detector model to be intentionally more vulnerable so that injected payloads reliably trigger detectable behavior. \cite{wang2024selfguard,mazeika2024harmbench,piet2024jatmo,chen2025secalign,li2024injecguard,liu2025datasentinel}
+
+\subsection{Architectural Controls and Tooling}
+
+\textbf{Agentic Security and Tools.} Security in LLM-based agentic systems has been examined from several perspectives. For evaluation, AgentDojo by Debenedetti et al. provides a dynamic benchmark testing agents exposed to untrusted data. Security boundaries around external tools are framed by Mialon et al. in their survey on Augmented Language Models. Practically, Rebedea et al. introduce NeMo Guardrails for multi-layer input and output validation. Zhong et al. extend information-flow control to agentic workflows with RTBAS, whereas Jia et al. shift focus with Task Shield from classifying harmful content to verifying continuous alignment with the original user task. \cite{debenedetti2024agentdojo,mialon2023augmented,rebedea2023nemo,zhong2025rtbas,jia2025taskshield}
+
+\textbf{Separation and Authentication.} At the architectural layer, several approaches adapt classical computer security principles. StruQ by Chen et al. enforces control--data separation. Suo introduces cryptographic authentication via Signed-Prompt, using digital signatures to verify sensitive instructions. Debenedetti et al. propose CaMeL, wrapping the LLM in protective layers inspired by classical software security architectures. \cite{chen2025struq,suo2024signedprompt,debenedetti2025camel}
+
+\textbf{Defensive Embeddings and Tokens.} Other methods operate at finer granularity over embeddings and tokens. Chen et al. optimize special defensive token embeddings in DefensiveToken without altering model weights. Ayub and Majumdar leverage distributional differences between malicious and benign prompts in embedding space for detection, while Rahman et al. employ multilingual BERT representations to flag potentially malicious inputs. \cite{chen2025defensivetokens,ayub2024embedding,rahman2024bert}
+
+\textbf{Detection and Removal.} Several frameworks combine detection with sanitization. Chen et al. structure defense into sequential detection and removal stages, primarily targeting indirect attacks. Li et al. integrate detection (GenTel-Shield) and evaluation (GenTel-Bench) within GenTel-Safe. Uniquely, Pasquini et al. propose Mantis, turning prompt injection into a defensive countermeasure against attackers, while Rossi et al. derive hierarchical defense strategies from a systematic attack categorization. \cite{chen2025detectremove,li2024gentelsafe,pasquini2024mantis,rossi2024categorization}
+
+\textbf{Specialized Scenarios.} Some contributions focus on specific vectors or domains. Pedro et al. analyze Prompt-to-SQL attacks in LangChain alongside four countermeasures, Sharma et al. address image-borne multimodal attacks with a two-stage framework, and Lee et al. propose a human--machine collaborative framework for military LLMs in federated learning settings. \cite{pedro2023sql,sharma2024imageattacks,lee2025military}
+
+\textbf{Defense Evaluation.} In parallel, researchers emphasize rigorous evaluation of defenses. Jia et al. advocate principled evaluation across diverse attack suites. Zhan et al. demonstrate that many published defenses fail against adaptive attacks, exposing structural weaknesses. Yu et al. introduce PROMPTFUZZ, bringing black-box fuzzing techniques from software testing into LLM security, while Kumar et al. map the attack space across multiple dimensions. \cite{jia2025critical,zhan2025adaptive,yu2024promptfuzz,kumar2024trustboundaries}
+
+\textbf{Integrated and Iterative Approaches.} Finally, several works coordinate multiple defenses. Deng et al. pair offensive and defensive phases via iterative adversarial fine-tuning. Mudarova and Namiot develop an end-to-end ML-based defense lifecycle. Liang et al. analyze prompt-leakage mechanisms in custom models and evaluate perplexity- and attention-inspired defenses. Rehberger highlights the structural challenge: instructions embedded in untrusted data can systematically undermine application trust boundaries. \cite{deng2023attackprompt,mudarova2024countering,liang2024promptleakage,rehberger2024trustnoai}
+
+\input{en/capitoli/letteratura_quantizzazione}

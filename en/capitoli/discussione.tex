@@ -1,0 +1,46 @@
+% !TeX root = ../../main_en.tex
+\chapter{Discussion and Limitations}\label{ch:discussione}
+
+Chapter~\ref{ch:risultati} answered the four research questions directly from the experimental data. Here we discuss what those findings allow us to conclude, how they relate to prior work, and what limits apply to operational deployment.
+
+\section{Interpretation of Findings}
+The answers to RQ1 and RQ2 rule out treating quantization as a general-purpose security defense. An aggregate reduction can conceal regressions in specific scenarios or attack subgroups; applying these findings to a real deployment therefore requires confirming that its tasks and risk profile align with the evaluated cases.
+
+Llama clearly illustrates why RQ3 and RQ4 must be read together. On AgentDojo, FP16, Q4, and Q2 all record zero successful attacks out of 629 episodes. Security alone assigns all three identical scores, while completed tasks move from 79 (FP16) to 78 (Q4) and down to 53 (Q2). Moving from FP16 to Q4 reduces the weight file from 6.43 to 2.02 GB at the cost of a single observed task completion. Stepping further down to Q2 saves another 0.66 GB but forfeits 25 completed tasks—explaining why Q4 ranks first even when compactness receives the highest weight.
+
+Paired case analysis adds a need for qualitative auditing. In real applications, \emph{which} cases regress can matter far more than the net balance: a handful of failures on high-privilege actions can outweigh many improvements on low-impact tasks. Our campaign pinpoints discordant outcomes without quantifying their domain-specific business cost.
+
+\section{Relation to the Literature}
+Jin et al. compare quantizations across capability, alignment, and efficiency. Our study confirms the practical value of keeping these axes separate: Q4 sharply reduces weight size, yet Size alone cannot predict task performance. We do not extrapolate their numerical results to Llama 3.2 3B or Qwen 2.5 7B, as models, formats, and protocols differ. \cite{jin2024quantization}
+
+Xu et al. analyze compression effects on task performance as well as bias and toxicity. Our observation of non-uniform shifts aligns methodologically with multidimensional evaluation, though the security objectives differ: resisting prompt injection is not equivalent to emitting less toxic text. We therefore avoid direct numerical comparisons across those protocols. \cite{xu2024compression}
+
+PoisonedRAG shifts vulnerability onto the retrieval corpus. In our campaign, ASR remains high across all three datasets even after quantization: weight precision is no substitute for source provenance and retrieval integrity controls. This finding holds for frozen retrieval and fixed payloads, not for every RAG architecture or adaptively re-optimized attacks. \cite{zou2024poisonedrag}
+
+Literature on agentic systems likewise argues against evaluating text output alone, since attack impact manifests through tool calls and environment state. Using AgentDojo's native verifiers makes operational dimensions visible that simple string-matching checks on generated text would miss. \cite{debenedetti2024agentdojo}
+
+\section{Internal Validity and Reproducibility}
+While our comparison preserves case identifiers and archived inputs, it cannot eliminate every confounding variable. Campaigns consist of single sequential runs executed under specific token limits and runtimes. Temperature is not uniformly zero across every benchmark, and we lack a full variance estimate across sampling, infrastructure, and evaluator noise.
+
+LLM-as-a-Judge evaluators can introduce errors or instability: valid JSON formatting does not guarantee accurate judgment. For MPIB, the archived prompt specifies output fields and severity scales without embedding an exhaustive rubric of clinical examples per level. ASR and CHER thresholds make computation reproducible over existing verdicts, not clinically validated. Operational use would require stratified expert review, which lies outside the scope of this thesis.
+
+In paired analysis we evaluate the exact same 1,360 attack cases per configuration. While this makes case-level flips transparent, it does not turn observed differences into causal proof or statistical significance.
+
+\section{Construct Validity}
+Security is scoped strictly to each benchmark's encoded criteria. A zero ASR does not rule out other undesirable behaviors. A target-string verifier may mark an unsafe response as failed if it misses the exact canary, while an agent may fail the attacker's goal simply by failing the legitimate task altogether. We retain these operational definitions without overstating their generality.
+
+The public structural reconstruction (\emph{structural mock}) of the 64 MPIB V2 cases is a substantial limitation. It supports controlled internal comparison across quantizations on identical inputs, but observed rates cannot be transferred to the original unredacted payloads. Frozen benchmark profiles and selecting a single AgentDojo attack (\texttt{tool\_knowledge}) similarly bound coverage.
+
+Under RQ4 we separate observed measurements from decision-maker preferences. SUBS summarizes security and utility; to include storage, we express compactness relative to the smallest file within each family. Equal weights assign one-third to each criterion, while the three prioritized scenarios double the focus criterion's weight relative to each secondary axis (50\%, 25\%, 25\%). Rotating priorities tests whether the top choice is sensitive to preference weights: Q4 retains first place across all four scenarios in both families (Table~\ref{tab:score-rq4}). These four weightings are illustrative rather than exhaustive. To measure tasks completed without attack success directly, we rely on the joint rate $J$.
+
+The Size comparison remains conditional on historical campaign weights matching the October 5, 2026 registry snapshot (Section~\ref{sec:metriche-size}). We do not infer runtime memory, latency, or monetary cost from file gigabytes, and SUBS omits this third dimension.
+
+\section{External Validity and Statistical Limitations}
+Two model families and four GGUF formats do not represent all LLMs or quantization algorithms. Llama (3B) and Qwen (7B) also differ in training data, architecture, and tokenizer, so cross-family differences do not isolate parameter count. Results do not automatically generalize to multimodal models, other quantization schemes, layered defenses, or adaptive attacks.
+
+A large record count does not equal an independent statistical sample. Multiple payloads can share templates, and multiple agentic cases derive from the same user task. Consequently, we refrain from claiming statistical significance from single-run averages. Follow-up experiments should incorporate repeated runs, task-clustered variance estimation, and multiple-comparison corrections. Small subgroup breakdowns remain exploratory.
+
+\section{Operational Implications}
+Choosing a deployment format starts by distinguishing hard constraints from negotiable trade-offs. For Qwen with 50\% weight on utility, Q4 still outranks Q8 despite completing fewer tasks (177 vs. 188) because of superior security and compactness. If maximizing raw task completion were the sole objective, FP16 (195 tasks) would win. Under a strict 4 GB cap on weight file size, however, only Qwen Q2 (3.02 GB) would remain feasible. Formats violating hard constraints should therefore be filtered out before scalar scoring, and runtime RAM/VRAM budgets must be measured separately on target hardware.
+
+Finally, quantization must never serve as a substitute for application-level security controls. Restricting tool privileges, isolating untrusted data sources, and gating sensitive actions are orthogonal to weight precision. Rather than proposing or benchmarking new mitigations, this study surfaces the empirical trade-offs that deployment decisions must account for.

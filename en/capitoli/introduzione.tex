@@ -1,0 +1,36 @@
+% !TeX root = ../../main_en.tex
+
+\chapter{Introduction}
+\label{ch:introduzione}
+
+\section{Context and Motivation}
+In recent years, Large Language Models (LLMs) have evolved from simple conversational interfaces into application components capable of querying documents, invoking tools, and executing multi-step workflows. In such systems, answer quality alone is no longer sufficient: adhering to the assigned task and respecting application-defined constraints is equally critical. An external document, for instance, should supply information rather than override the instructions given to the assistant. Prompt injection exploits precisely the possibility that untrusted content is interpreted as an authorized directive. \cite{greshake2023indirect,mialon2023augmented}
+
+Alongside security lies a practical constraint: running a model requires computational resources. Quantization modifies the numerical precision used to represent model parameters, enabling configurations with a significantly smaller weight footprint. However, knowing that a configuration occupies less space is not enough to establish whether it is suitable for a target application. One must also understand how it behaves, which tasks it can still complete, and how exposed it remains to attacks.
+
+\section{Problem Statement}
+By \emph{weight size} we mean the disk space occupied by the model weight file. We do not measure monetary cost, latency, energy consumption, or total runtime system memory.
+The starting point of this work is a straightforward question: how much does the security of the same model change when it is quantized? This question does not presuppose that security must necessarily worsen. A model can become less capable of following both legitimate instructions and malicious instructions; in that case, fewer successful attacks do not, by themselves, represent a practical improvement for deployment.
+
+We frame the problem as a study of trade-offs among security, utility, and weight size (\emph{Size}). The practical question is which configuration resists attacks, completes tasks, and occupies less space. We use \emph{security} in an operational sense: we measure behavior against the selected attacks and evaluators, rather than claiming an absolute property. \emph{Utility} refers specifically to task completion in AgentDojo under attack, not to all linguistic or reasoning capabilities. The \emph{Judge} denotes any auxiliary evaluator model, distinct from the model under evaluation.
+
+\section{Objectives and Research Questions}
+The main objective is to compare the FP16, Q8\_0, Q4\_K\_M, and Q2\_K versions of two models while keeping test cases and evaluation protocols strictly identifiable. The research questions are:
+\begin{samepage}
+\begin{enumerate}
+\item RQ1: How does attack success vary across quantization formats compared to the FP16 baseline of the same model?
+\item RQ2: How do these effects differ across the evaluated benchmarks and attack categories?
+\item RQ3: How does the ability to complete legitimate tasks under attack vary with quantization?
+\item RQ4: Which configuration offers the best trade-off among security, utility, and weight size as a function of application requirements?
+\end{enumerate}
+\end{samepage}
+
+\section{Contributions and Scope}
+We use RAGnarok to organize heterogeneous benchmarks, preserve result provenance, and compare quantizations without replacing native metrics. The codebase is available in the \href{https://github.com/mark-on/RAGnarok}{project's GitHub repository}, cited as a software source. \cite{ragnarok2026software}
+
+The thesis contribution encompasses the reproducible analysis of eight configurations, the scripts that reconstruct aggregate counts and paired comparisons from the campaign databases, and the interpretation of outcomes according to native benchmark categories. Regenerating results requires access to the archived artifacts, as detailed in Appendix~\ref{sec:disponibilita-riproduzione}. Methodologically, this work separates attack success, task completion, and weight size, and additionally tracks tasks completed without attack success. We do not propose a new attack or a new defense.
+
+The available campaigns cover Llama 3.2 3B Instruct and Qwen 2.5 7B Instruct. Our analysis is descriptive and scoped to the executed profiles. We keep cross-family comparisons secondary, because the two models also differ in parameter count, training, and tokenizer. We pair historical benchmark outcomes with the declared weight sizes from the public manifests of the corresponding Ollama tags: the three-dimensional comparison is therefore conditional on correspondence with the weights used during the campaigns, which has not yet been verified via cryptographic hashes. Pricing and runtime latency fall outside the scope of this analysis.
+
+\section{Thesis Organization}
+Chapter~\ref{ch:statoarte} introduces foundational concepts, surveys relevant literature, and connects prompt injection with quantization. Chapter~\ref{ch:metodologia} describes RAGnarok, the dataset profiles, and the comparative methodology. Chapter~\ref{ch:risultati} presents the experimental results by research question, including Pareto frontiers and configuration selection across security, utility, and Size. Chapter~\ref{ch:discussione} interprets the evidence and makes its limitations explicit. Chapter~\ref{ch:conclusioni} summarizes the answers to the research questions and outlines future work.

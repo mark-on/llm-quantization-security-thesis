@@ -1,0 +1,32 @@
+name: Build Thesis PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main_en.tex"
+      - "en/**"
+      - "references.bib"
+      - "figure/**"
+      - "covermatter/figure/**"
+      - ".github/workflows/build-pdf.yml"
+  workflow_dispatch:
+
+jobs:
+  build-en:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile English thesis PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main_en.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error -file-line-error
+
+      - name: Upload main_en.pdf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-en-pdf
+          path: main_en.pdf

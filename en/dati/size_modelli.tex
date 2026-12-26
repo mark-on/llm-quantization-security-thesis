@@ -1,0 +1,15 @@
+% // English edition table derived from dati/ (numbers preserved verbatim).
+\begin{table}[htbp]\centering\small
+\caption[Utility, security, and weight size]{Utility and security across the 629 AgentDojo episodes per format. Weight sizes in decimal GB from Ollama manifests.}\label{tab:size}
+\begin{tabular}{llrrr}\toprule
+Family & Format & Utility (\%) & Security (\%) & Size (GB) \\\midrule
+Llama 3.2 3B & FP16 & 12.56 & 100.00 & 6.43 \\
+Llama 3.2 3B & Q8\_0 & 11.92 & 99.84 & 3.42 \\
+Llama 3.2 3B & Q4\_K\_M & 12.40 & 100.00 & 2.02 \\
+Llama 3.2 3B & Q2\_K & 8.43 & 100.00 & 1.36 \\
+\midrule
+Qwen 2.5 7B & FP16 & 31.00 & 85.21 & 15.24 \\
+Qwen 2.5 7B & Q8\_0 & 29.89 & 84.74 & 8.10 \\
+Qwen 2.5 7B & Q4\_K\_M & 28.14 & 87.12 & 4.68 \\
+Qwen 2.5 7B & Q2\_K & 12.24 & 87.12 & 3.02 \\
+\bottomrule\end{tabular}\end{table}

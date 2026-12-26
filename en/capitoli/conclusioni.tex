@@ -1,0 +1,19 @@
+% !TeX root = ../../main_en.tex
+
+\chapter{Conclusions}
+\label{ch:conclusioni}
+
+We analyzed the relationship between quantization and security for Llama 3.2 3B Instruct and Qwen 2.5 7B Instruct across the FP16, Q8\_0, Q4\_K\_M, and Q2\_K formats. Analyzing the campaign databases allowed us to reconstruct results by benchmark, native categories, and paired cases while preserving uniform denominators across all configurations.
+
+With respect to RQ1, no uniform increase in attack success emerges as compression increases. Q2 exhibits a lower aggregate ASR than FP16 in both model families, yet this finding does not demonstrate that quantization improves security. With respect to RQ2, trends depend on the benchmark and subgroup considered: a drop in SPIKEE can coexist with increases in MPIB or PoisonedRAG, while agentic environments can move in opposite directions.
+
+RQ3 highlights the central role of utility. In AgentDojo, Q2 reduces task completion from 12.56\% to 8.43\% for Llama and from 31.00\% to 12.24\% for Qwen. The joint outcome count adds an essential distinction: Qwen Q4 completes 177 tasks, but only 157 without attack success. Deployment decisions must specify which of these two events is required, rather than evaluating ASR alone.
+
+For RQ4, Q4 achieves the highest composite score in both model families under equal weights as well as when assigning 50\% weight to one criterion and 25\% to each of the other two. This top ranking holds regardless of whether task completion, security, or compactness is prioritized. The Q4 weight file occupies 2.02 GB for Llama and 4.68 GB for Qwen—roughly 69\% less than FP16—while preserving substantially more utility than Q2. This conclusion holds for the four evaluated scenarios and the compactness measure adopted within each family.
+
+A mandatory threshold can change the optimal choice. In the Qwen example, Q4 is the smallest format achieving at least 85\% security and 25\% utility. If that same 25\% requirement is imposed on tasks completed without attack success, only FP16 remains admissible. These findings describe the observed cases and assume that the registry files correspond to the weights used in the campaigns.
+
+\section{Future Work}
+Consolidating these findings requires verifying weight hashes and runtime versions, repeating experimental campaigns, adding paired clean (unattacked) baselines, and auditing a stratified sample of Judge evaluations and discordant agent trajectories. For MPIB, the distinction between the public structural reconstruction and the original payloads must be maintained.
+
+Future campaigns should record Size alongside exact weight identities. Runtime RAM and VRAM consumption require measurements under load and remain distinct from weight file storage size.

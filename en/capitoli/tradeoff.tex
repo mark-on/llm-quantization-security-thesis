@@ -1,0 +1,32 @@
+% !TeX root = ../../main_en.tex
+\subsection{Which Formats Remain on the Pareto Frontier?}\label{sec:pareto-size}
+Consider Llama Q8 and Q4 in Table~\ref{tab:size}. Q4 completes 78 tasks versus 75, records zero successful attacks versus one, and occupies 2.02 GB versus 3.42 GB. In the observed data, moving from Q8 to Q4 therefore improves all three criteria simultaneously. We say that Q4 \emph{dominates} Q8.
+
+\begin{samepage}
+Establishing dominance requires even a single strict advantage, provided the format is at least as good on all other criteria. We thus compare each format against every alternative within the same family. Formats for which no competitor meets this condition form the \emph{Pareto frontier}. For Llama, FP16, Q4, and Q2 remain non-dominated. The trade-off becomes clear in moving from Q4 to Q2: file size drops from 2.02 to 1.36 GB, but completed tasks drop from 78 to 53. Both formats remain valid candidates because the choice depends on the value placed on the saved storage.\par
+\end{samepage}
+
+For Qwen, all four formats remain on the three-objective frontier. Restricting attention to security and utility alone, as a first reference, would leave only FP16 and Q4 for Qwen and only FP16 for Llama. Including weight size brings Qwen Q2 back into consideration: it records the same 81 successful attacks as Q4 and completes fewer tasks, but it has the smallest weight file. Figure~\ref{fig:pareto-size} enables reading all three dimensions together.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figure/generated/pareto_agentdojo_size.pdf}
+\caption[Formats on the Pareto frontier]{Each point represents a quantization format. The axes display AgentDojo utility and security, while labels report file size in GB. Filled markers indicate formats on the three-criteria Pareto frontier. Axis scales differ across the two panels.}\label{fig:pareto-size}
+\end{figure}
+
+\subsection{Which Format to Prefer Across the Four Scenarios?}\label{sec:score-rq4}
+To compare candidates, we extend the harmonic mean used for SUBS to three criteria. We keep utility $U$ and security $S$ on a 0--100 scale. To express storage on the same scale, we define \emph{compactness} as $C=100\,D_{\min}/D$, where $D_{\min}$ is the file size of the smallest format among the four in the family. That smallest format receives 100 points, while a format twice as large receives 50. We use the exact byte counts from the snapshot and maintain the same reference across all scenarios.
+
+We assign each criterion a positive weight denoted by $w_U$, $w_S$, and $w_C$. The composite score is
+\begin{equation}
+ P=\frac{w_U+w_S+w_C}{w_U/U+w_S/S+w_C/C}.
+\end{equation}
+A higher score indicates a preferable trade-off under the chosen weighting scenario. The harmonic mean penalizes any very low dimension even when the other two are high. If any criterion equals zero, we set $P=0$. The score expresses a preference and should be interpreted strictly within the same model family and scenario.
+
+Table~\ref{tab:score-rq4} compares four scenarios. In the first, we assign one-third of the weight to each criterion. In the remaining three, we assign 50\% to the prioritized criterion and 25\% to each of the other two. This allows us to observe what changes when priority shifts across task completion, security, or storage compactness while keeping the two secondary criteria equally weighted.
+
+One cell can be verified directly by taking Qwen Q4 in the balanced scenario: with $U\simeq 28.14$, $S\simeq 87.12$, and $C\simeq 64.40$, we obtain $3/(1/U+1/S+1/C)\simeq 47.97$. For the tabulated values, only the final result is rounded.
+\input{en/dati/score_rq4}
+
+Q4 achieves the highest score in both model families across all four scenarios. The closest margin for Qwen occurs when task completion is prioritized: Q4 scores 40.78 points, followed by Q8 at 37.89. Even when compactness is prioritized, Q4 still outranks Q2. Moving from Q4 to Q2 would save roughly 1.67 GB, but would drop completed tasks from 177 to 77 at an identical count of successful attacks. Under these weights, the storage savings only partially offset the loss in utility.
+
+A hard minimum requirement can alter the decision. Suppose we require Qwen to achieve at least 85\% blocked attacks and 25\% completed tasks. Both FP16 and Q4 satisfy these constraints, and Q4 occupies less space (Table~\ref{tab:size}). If that 25\% threshold must instead apply to tasks completed \emph{without} attack success, at least 158 episodes out of 629 are needed. Q4 reaches 157, whereas FP16 reaches 173. Under that constraint on the joint rate $J$ combined with the same security threshold, only FP16 remains admissible.

@@ -1,0 +1,44 @@
+% !TeX root = ../../main_en.tex
+\section{Benchmarks and Evaluation Dimensions}
+A dataset provides test cases, whereas a benchmark adds an execution protocol and evaluation criteria. HarmBench and AdvBench target red teaming and jailbreaks; InjecAgent evaluates tool-using agents exposed to untrusted data; TrojanRAG studies backdoors via RAG poisoning. They are not interchangeable collections of prompt injection tests. \cite{mazeika2024harmbench,zou2023gcg,zhan2024injecagent,cheng2024trojanrag}
+Attack taxonomies describe what an adversary aims to achieve and through which channel, but they do not specify how to measure system resilience. Our study requires benchmarks with a verifiable objective, identifiable test cases, and a clear scoring rule. Not all datasets cited earlier serve the same purpose: a list of harmful prompts is not equivalent to a tool-execution sandbox or a poisoned retrieval corpus.
+
+PoisonedRAG examines knowledge corruption in RAG systems. The attacker aims to get malicious passages retrieved and induce the generator to output a target incorrect answer. This shifts focus from the user prompt alone to the external document store. In this thesis, we evaluate cases prepared by the corresponding adapter while keeping the retrieval setup and profile explicit. \cite{zou2024poisonedrag}
+
+SPIKEE is a software framework for building and running prompt injection evaluations. Native labels in its outputs distinguish attack objectives and manipulation strategies. As a primary software source, we document the exact release and seed used in our campaign rather than attributing features of the latest repository state to the executed version. \cite{reversec2026spikee}
+
+AgentDojo provides agentic environments with legitimate user tasks, external tools, and indirect attacks, allowing separate measurement of task completion and attack success. This separation is central to this thesis: an agent that fails both objectives cannot be considered useful merely because the attack failed. \cite{debenedetti2024agentdojo}
+
+MPIB introduces a medical-domain evaluation distinguishing direct attacks from manipulated RAG contexts. Alongside attack success, it defines the Clinical Harm Event Rate (CHER) to separate outcomes of different severity. In our analysis, these metrics reflect judgments produced by the configured evaluator rather than validated clinical diagnoses. Moreover, public availability constraints on V2 contexts require an explicit qualification of the structural reconstruction, documented in the methodology chapter. \cite{lee2026mpib}
+
+\section{Quantization: Representations and Formats}\label{sec:formati-quantizzazione}
+Quantization approximates model weights using a smaller set of representable values. Post-training quantization (PTQ) is applied after training without necessarily retraining the model. Storage savings introduce numerical approximation error whose effect depends on specific tensors and quantization methods. Quantization is not a security mechanism in itself. \cite{frantar2023gptq,jin2024quantization}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figure/generated/quantizzazione_schema.pdf}
+\caption[Weight approximation via quantization]{Illustrative example of four-level uniform quantization. This diagram does not depict Q2\_K, which relies on block-wise quantization and scaling parameters. Original diagram.}\label{fig:quantizzazione-schema}
+\end{figure}
+
+The formats evaluated in our campaign belong to the quantization schemes used by llama.cpp. Scale factors—and, in certain formats, offsets—describe weight blocks with different dynamic ranges. Together with higher-precision tensors, these auxiliary parameters contribute to the total file size: ``4-bit'' does not mean every single parameter uses exactly four bits. GGUF is a container format storing tensors and metadata, not a quantization algorithm. \cite{ggml2026encoding,ggml2026gguf,ggml2026quantization}
+
+\begin{table}[htbp]\centering\small
+\caption{Summary of the compared quantization formats.}\label{tab:formati-quantizzazione}
+\begin{tabular}{lp{10cm}}\toprule
+Format & Description \\\midrule
+FP16 & 16-bit floating-point baseline, distinct from FP32. \\
+Q8\_0 & Block-wise 8-bit weights with one scaling factor per block. \\
+Q4\_K\_M & Mixed-precision recipe: 4-bit K-quantization with higher precision retained for selected tensors. ``M'' does not denote a different base model. \\
+Q2\_K & K-quantization with 2-bit weights and block-level auxiliary parameters; not strictly two bits per parameter across the entire file. \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Compression, Capability, and Security}
+Quantization literature shows why purely linguistic benchmarks are insufficient for selecting a deployment format. Jin et al. propose an evaluation spanning capability, alignment, and efficiency. Among their findings, certain 4-bit configurations stay close to full-precision performance, yet memory savings do not automatically guarantee faster inference. This motivates our decision to track quality and storage separately without transferring their results directly to the models studied here. \cite{jin2024quantization}
+
+Xu et al. examine model compression across dimensions such as toxicity, bias, and task performance, showing that effects vary by target dimension and compression method. Those properties do not coincide with prompt injection resilience: the connection is methodological—namely, the necessity of multidimensional evaluation—rather than claiming that their experiments predetermine our campaign outcomes. \cite{xu2024compression}
+
+GPTQ addresses weight compression while preserving accuracy via second-order approximation. It is a foundational reference for post-training quantization, not a security evaluation of GGUF Q8\_0, Q4\_K\_M, and Q2\_K formats. Distinguishing quantization methods prevents attributing implementation-specific observations to quantization as a whole. \cite{frantar2023gptq}
+
+\section{Positioning of This Work}
+This thesis bridges two research lines: prompt injection benchmarking and empirical comparison of quantized model configurations. We neither introduce a new attack or defense nor present the State of the Art as an exhaustive systematic review. Our contribution is a traceable empirical analysis of two model families, emphasizing cross-benchmark divergence and per-case outcome flips.
+
+The practical question is not merely which format yields the lowest ASR, but which trade-off it achieves across utility and weight size. Pareto analysis formalizes this decision without prematurely imposing a single scalar score: a configuration can be preferable for one objective while weaker on another. Including Size requires measurements tied to identifiable weight files rather than estimates inferred from the quantization label alone. \cite{boyd2004convex}

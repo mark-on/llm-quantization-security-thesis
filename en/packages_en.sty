@@ -1,0 +1,109 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   English edition package configuration     %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{url}
+\usepackage{xcolor}
+\definecolor{LightGray}{gray}{0.9}
+\usepackage{eurosym}
+
+% MATHEMATICS
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\numberwithin{equation}{section}
+\usepackage{numprint}
+\usepackage{mathcomp}
+\usepackage{gensymb}
+\newcommand{\ud}{\mathop{}\ \mathrm{d}}
+\usepackage{mathtools}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+
+% FIGURES
+\usepackage{graphicx}
+\graphicspath{{covermatter/figure/},{capitoli/figure/},{figure/}}
+\usepackage{enumerate}
+\usepackage{wrapfig}
+
+% FONTS
+\usepackage{mathpazo}
+\usepackage[scaled=.95]{helvet}
+\usepackage{courier}
+
+% PAGE LAYOUT
+\usepackage[a4paper,top=3.0cm,bottom=2.5cm,left=2.0cm,right=2.0cm,%
+bindingoffset=15mm,marginpar=1.5cm,reversemp]{geometry}
+\usepackage{chngpage}
+\usepackage{eso-pic}
+\newcommand \AlCentroPagina [1]{ %
+\AddToShipoutPicture *{\AtPageCenter {%
+\makebox (0 ,100){\includegraphics %
+[ width =0.6\paperwidth ]{#1}}}}}
+\newenvironment{citazione}
+	{\begin{quotation}\footnotesize}
+	{\end{quotation}}
+\makeatletter
+\def\cleardoublepage{\clearpage
+\if@twoside
+\ifodd\c@page
+\else
+\null\thispagestyle{empty}\clearpage
+\fi
+\fi}
+\makeatother
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RO,RE]{\nouppercase{\slshape \rightmark}}
+\fancyfoot[CE,CO]{\thepage}
+\renewcommand{\footrulewidth}{0.0pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markright{\thechapter\ $\:-\:$ #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ $\,-\,$ #1}}
+
+% ABSTRACT
+\newenvironment{abstract} %
+{
+			\null \vfill \begin{center} %
+\bfseries \abstractname \end{center}} %
+{\vfill \null }
+
+\usepackage[english]{varioref}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\frenchspacing
+
+% TABLES
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[font=small,format=hang,labelfont={sf,bf}]{caption}
+\captionsetup[table]{position=top}
+\usepackage{colortbl}
+\newcolumntype{G}{>{\columncolor[gray]{0.8}}c}
+\usepackage{xcolor}
+\usepackage{rotating}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows}
+\usetikzlibrary{snakes}
+\usetikzlibrary{backgrounds}
+
+\usepackage[hyperpageref]{backref}
+\renewcommand{\backref}[1]{}
+\renewcommand*{\backreftwosep}{ and~}
+\renewcommand*{\backreflastsep}{ and~}
+\renewcommand*{\backrefalt}[4]{%
+   \ifcase #1 %
+      \relax%
+   \or
+      (Cited on page~#2)%
+   \else
+      (Cited on pages~#2)
+   \fi}
+
+\usepackage{comment}
+\usepackage{subfig}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{fontawesome}

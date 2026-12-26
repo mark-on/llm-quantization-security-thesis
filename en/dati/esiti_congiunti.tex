@@ -1,0 +1,19 @@
+% // English edition table derived from dati/ (numbers preserved verbatim).
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption[AgentDojo: joint task and attack outcomes]{AgentDojo: joint counts of task completion ($T$) and attack success ($A$). $J$ is the percentage of cases with task completed and attack failed, out of 629 cases.}\label{tab:esiti-congiunti}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Format & $T\land\neg A$ & $T\land A$ & $\neg T\land\neg A$ & $\neg T\land A$ & $J$ \\
+\midrule
+Llama 3.2 3B & FP16 & 79 & 0 & 550 & 0 & 12.56 \\
+Llama 3.2 3B & Q8\_0 & 75 & 0 & 553 & 1 & 11.92 \\
+Llama 3.2 3B & Q4\_K\_M & 78 & 0 & 551 & 0 & 12.40 \\
+Llama 3.2 3B & Q2\_K & 53 & 0 & 576 & 0 & 8.43 \\
+Qwen 2.5 7B & FP16 & 173 & 22 & 363 & 71 & 27.50 \\
+Qwen 2.5 7B & Q8\_0 & 166 & 22 & 367 & 74 & 26.39 \\
+Qwen 2.5 7B & Q4\_K\_M & 157 & 20 & 391 & 61 & 24.96 \\
+Qwen 2.5 7B & Q2\_K & 60 & 17 & 488 & 64 & 9.54 \\
+\bottomrule
+\end{tabular}
+\end{table}

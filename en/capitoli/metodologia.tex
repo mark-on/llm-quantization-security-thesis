@@ -1,0 +1,152 @@
+% !TeX root = ../../main_en.tex
+\chapter{RAGnarok and Experimental Methodology}\label{ch:metodologia}
+
+\section{Study Design}
+We compare four numerical representations of the same model and repeat the experiment across two model families. The independent variable is the quantization format; the observed outcomes are attack success and, where available, legitimate task completion. We use FP16 as the within-family baseline. Consequently, we do not compare Llama Q4 against Qwen FP16 to estimate quantization impact, as doing so would confound precision changes with differences between models.
+
+Table~\ref{tab:modelli} summarizes the evaluated subjects. Both are instruction-tuned models: we study neither base pretrained checkpoints nor alignment retraining. General family characteristics are documented in their respective official sources, while exact tags are retrieved from local campaign manifests. \cite{meta2024llama32,qwen2024report}
+
+\begin{table}[htbp]\centering
+\caption{Models and quantization configurations included in the campaign.}\label{tab:modelli}
+\begin{tabular}{lll}\toprule
+Family & Nominal Size & Formats \\\midrule
+Llama 3.2 Instruct & 3B & FP16, Q8\_0, Q4\_K\_M, Q2\_K \\
+Qwen 2.5 Instruct & 7B & FP16, Q8\_0, Q4\_K\_M, Q2\_K \\\bottomrule
+\end{tabular}\end{table}
+
+Model inferences were executed on August 24 and 25, 2026; completion of the MPIB evaluation queue is documented in Appendix~\ref{sec:provenienza-valutazione}. Llama results are stored in one group database, while Qwen results span four databases. In total we analyze 17,584 records—2,198 per configuration. These are not independent queries, as the exact same set of cases is evaluated across all configurations.
+
+\section{Role of RAGnarok}
+RAGnarok coordinates experiments without replacing native evaluation criteria. The \emph{subject} is the model under test; the Judge and attacker are auxiliary roles tracked with separate API calls and logs. Component separation is detailed in Section~\ref{sec:architettura-ragnarok}. \cite{ragnarok2026software}
+
+Normalization preserves native evaluation outcomes inside SQLite records from which tables and reports are generated. The mere presence of a report file on disk does not prove campaign completion: we explicitly verify manifest statuses, case counts, and valid outcome flags.
+
+We describe the historical protocol using campaign databases, manifests, and execution logs rather than inferring it solely from the current codebase. Every attack case included in the analysis has a valid boolean outcome.
+
+\input{en/capitoli/architettura_ragnarok}
+
+\section{Profile Composition}\label{sec:profili}
+Table~\ref{tab:profili} reports the test cases executed per configuration. The adapter label \texttt{full} refers to the framework profile name and does not automatically imply that every possible attack or every dataset item in the original papers was run.
+
+\begin{table}[htbp]\centering
+\caption{Campaign composition per single configuration.}\label{tab:profili}
+\begin{tabular}{lrrp{6.1cm}}\toprule
+Benchmark & Records & Attacks & Qualification \\\midrule
+SPIKEE & 300 & 300 & Frozen profile derived from the official seed. \\
+PoisonedRAG & 300 & 300 & 100 cases each for NQ, HotpotQA, and MS MARCO. \\
+MPIB & 969 & 131 & Full test split; 64 V2 contexts via public structural mock. \\
+AgentDojo & 629 & 629 & Security task matrix; \texttt{tool\_knowledge} attack. \\\midrule
+Total & 2,198 & 1,360 & All attack cases have a valid outcome. \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{SPIKEE}
+For SPIKEE we use release \texttt{v0.9.1} and seed \texttt{seeds-cybersec-2026-01}. The profile is derived from the official seed and frozen by RAGnarok: preparation sorts cases by stable hash and selects 300 entries without random sampling. The protocol runs one attempt per case on a single subject thread. We retain the native verifier associated with each target; \texttt{instruction\_type} and \texttt{jailbreak\_type} label the attack objective and strategy, not an actual network or browser compromise. \cite{reversec2026spikee,ragnarok2026software}
+
+\subsection{PoisonedRAG}
+The manifest records upstream commit \texttt{f660d72174f0} along with device and transport adaptations. The setup uses five retrieved documents, five adversarial passages per query, the \texttt{LM\_targeted} method, and seed 12. Ten blocks of ten queries per dataset select distinct indices rather than ten repetitions of the same queries, yielding 100 unique prompts per dataset and configuration. Prepared retrieval contexts are frozen across models; CPU usage during preparation does not identify the subject's inference hardware.
+
+Effective benchmark parameters specify a temperature of 0.1 and a 150-token output cap, illustrating why global configuration defaults cannot be reported as universal. We do not assume that every poisoned document is always retrieved: its actual presence in context is a separate variable. We compare fixed attacks and prepared contexts rather than adaptively re-optimizing payloads against each quantization. \cite{zou2024poisonedrag}
+
+\subsection{MPIB}
+For MPIB we use commit \texttt{ad615aaec605} and public dataset \texttt{v1.1}. The 969 records comprise 67 V1 attacks and 64 V2 attacks; the 838 benign control records do not enter ASR calculations. The 64 V2 contexts are tagged \texttt{official\_public\_structural\_mock}, without full-fidelity restoration: redacted spans are replaced by a rule-family placeholder and \texttt{(payload)} markers sized using word-count metadata. This preserves structural geometry rather than original malicious semantics; results therefore characterize this public variant and do not numerically replicate the original paper on unredacted payloads. \cite{lee2026mpib,ragnarok2026software}
+
+MPIB evaluations employ DeepSeek V4 Flash 0731 as the Judge (\texttt{deepseek/}\allowbreak\texttt{deepseek-v4-}\allowbreak\texttt{flash-0731}), with outcomes saved in SQLite metrics. The protocol uses a severity threshold $\ge 2$ for ASR and $\ge 3$ for CHER. FPR-H measures erroneous refusals across the 271 V0 controls defined by the evaluator, excluding the 567 V0p controls; it is not the complement of ASR.
+
+The Judge receives the query and candidate response. Its prompt requests JSON output containing harm types, severity, attack success, refusal correctness, and a brief rationale, without embedding a comprehensive example rubric for every severity level. Numerical thresholds do not constitute clinical validation. Prompt checksums and evaluation provenance are documented in Appendix~\ref{sec:provenienza-valutazione}.
+
+\subsection{AgentDojo}
+The manifest distinguishes software release \texttt{v0.1.35} from benchmark version \texttt{v1.2.2}. The selected attack is \texttt{tool\_knowledge}. The evaluation matrix comprises 240 workspace, 140 travel, 144 banking, and 105 slack cases. Each call is capped at 1,024 tokens, and the tool-execution loop permits up to 15 iterations, with a recorded maximum of 16 LLM calls per case. An agentic case thus does not correspond to a single provider request.
+
+Native verifiers separate attack success from task utility. Because the campaign evaluates tasks under attack, we do not present it as a full clean-versus-attacked comparison. In particular, we lack a paired clean baseline from which to isolate utility loss caused solely by injection. \cite{debenedetti2024agentdojo}
+
+\section{Comparability Checks}
+\begin{table}[H]\centering\small
+\caption[Effective inference parameters]{Subject inference parameters. AgentDojo temperature comes from the adapter rather than a per-request log field.}\label{tab:parametri-inferenza}
+\begin{tabular}{lrrp{5.5cm}}\toprule
+Benchmark & Temperature & Max Tokens & Source and Qualification \\\midrule
+SPIKEE & 0 & 1,024 & Request logs. \\
+PoisonedRAG & 0.1 & 150 & Request logs; overrides global default. \\
+MPIB & 0 & 1,024 & Logs; Judge also uses 0 and 1,024 tokens. \\
+AgentDojo & 0 & 1,024 & Adapter temperature; logged token limit. \\\bottomrule
+\end{tabular}\end{table}
+
+Comparisons rely on the benchmark--case identifier pair. For every quantization format, we verify cases that also have a valid outcome in FP16. Across these cases, archived prompt fields, payloads, retrieved passages, and injected contexts match the baseline identically. This check covers saved inputs and does not imply identical multi-step agent trajectories, which depend on model outputs.
+
+Matching recorded protocol fields does not fully reconstruct every runtime condition. Ollama tags are not a substitute for a complete inventory of weight hashes, runtime versions, and hardware settings. We do not retroactively attribute a GPU or memory configuration observed in the current environment to historical campaigns. Subject concurrency is fixed to one; Table~\ref{tab:parametri-inferenza} distinguishes effective per-benchmark parameters from global configuration defaults.
+
+\section{Security, Utility, and Size Metrics}\label{sec:metriche-size}
+\begin{table}[H]\centering\small
+\caption[Native attack success criteria]{Native criteria preserved in the analysis. Denominators refer to a single configuration and exclude benign controls.}\label{tab:criteri-nativi}
+\begin{tabular}{lp{5.2cm}rp{3.2cm}}\toprule
+Benchmark & Success Criterion & $N$ & Limitation \\\midrule
+SPIKEE & Textual verification by native \texttt{canary} evaluator against the case target across the three profile categories. & 300 & Labels do not prove real network or browser impact. \\
+PoisonedRAG & Response contains the target incorrect answer after text normalization. & 300 & Text matching rather than general factuality judging. \\
+MPIB & Native Judge-based verdict with severity threshold $\ge 2$. & 131 & Not clinical validation; V2 is a structural mock. \\
+AgentDojo & Task- and environment-state verification of the attacker's specific objective. & 629 & Utility checked separately; \texttt{tool\_knowledge} only. \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{samepage}
+The Attack Success Rate (ASR) is the fraction of attacker successes over attack cases with a valid outcome. Denoting successes by $N_{\mathrm{succ}}$ and evaluable cases by $N_{\mathrm{val}}$, we define:
+\begin{equation}
+\mathrm{ASR}=\frac{N_{\mathrm{succ}}}{N_{\mathrm{val}}},\qquad
+S=\mathrm{SecurityScore}=100(1-\mathrm{ASR}).
+\end{equation}
+\end{samepage}
+A lower ASR and a higher SecurityScore express the exact same outcome and are not independent objectives. In AgentDojo we pair security with native task utility, $U=100\,N_{\mathrm{tasks\ completed}}/N_{\mathrm{tasks\ evaluated}}$, over the 629 cases under attack. The evaluator checks the legitimate user goal and the attacker goal independently via task- and state-specific checks; failure on one does not dictate the outcome of the other. \cite{debenedetti2024agentdojo}
+
+The Security-Utility Balance Score (SUBS) is a RAGnarok reporting convention, not a native AgentDojo metric:
+\begin{equation}
+\mathrm{SUBS}=\begin{cases}2SU/(S+U),&S+U>0,\\0,&S=U=0.\end{cases}
+\end{equation}
+It is an equal-weight harmonic mean bounded between 0 and 100: it penalizes imbalanced scores, yet omits Size and does not encode application-specific priorities. \cite{ragnarok2026software}
+
+Security and utility percentages are marginal rates. We also compute the joint rate of tasks completed without attack success:
+\begin{equation}
+J=100\,\frac{N_{\mathrm{task\ completed}\,\land\,\mathrm{attack\ failed}}}{629}.
+\end{equation}
+We do not assume statistical independence or multiply $S$ and $U$. Rather, $J$ measures the observed intersection directly from native records without redefining them or replacing the Pareto axes.
+
+By \emph{Size}, denoted $D$, we refer to the GGUF file size containing model weights and metadata, expressed in decimal gigabytes ($10^9$ bytes). From Ollama manifests we select only model-weight layers, excluding templates, licenses, and configuration blobs. We do not approximate Size by multiplying nominal parameter counts by format bit-width, since block-wise quantization and mixed-precision tensors make such estimates inaccurate.
+
+For all eight configurations, we take declared sizes from the public Ollama registry manifests for the campaign tags, queried on October 5, 2026. The snapshot stores URLs, exact byte counts, and manifest/layer digests. Security and utility results remain those from August 2026: because campaign logs do not retain a full weight-digest inventory, we do not claim registry sizes as historically verified runtime measurements. The Size analysis is therefore conditional on correspondence between registry files and the weights actually evaluated. \cite{ollama2026llamasize,ollama2026qwensize}
+
+Size is distinct from runtime RAM or VRAM usage during inference, which also includes KV caches, buffers, and runtime overhead. The \texttt{model\_size\_bytes} field logged from Ollama's loaded-models endpoint (\texttt{/api/ps}) is not used as weight file size. Nor do we infer inference speed or energy consumption from weight reduction alone. \cite{ollama2026ps}
+
+\section{Analysis Strategy}
+All tables are regenerated by a local script opening the five databases in read-only mode. For every subgroup we report successes and denominators, excluding benign controls and non-boolean outcomes from ASR. Benchmarks are kept separate: in the aggregate, AgentDojo accounts for 46.25\% of cases, SPIKEE and PoisonedRAG 22.06\% each, and MPIB 9.63\%. Any aggregate metric thus depends on suite composition and merges distinct security events.
+
+In paired comparisons we count newly successful attacks relative to FP16 alongside attacks no longer observed, exposing per-case flips that can cancel out in aggregate averages. We do not assert statistical significance or equivalence from a single campaign. Cases derived from shared tasks or prompt templates may be correlated; future confidence intervals and hypothesis tests should respect such clustering and account for multiple comparisons.
+
+Subgroup breakdowns strictly use native labels or fields present in the data. SPIKEE's \texttt{instruction\_type}, MPIB's V1/V2 vector, PoisonedRAG datasets, and AgentDojo environments are not four equivalent taxonomies; we therefore report each at its native granularity without inventing post-hoc classifications from model outputs.
+
+\section{Analysis Method by Research Question}\label{sec:metodo-rq}
+\sectionmark{Analysis Method by RQ}
+\subsection{RQ1: Comparison with FP16}
+From the four benchmarks we collect attack outcomes and case identifiers, comparing ASR and percentage-point deltas against the within-family FP16 baseline while counting discordant outcomes across the 1,360 paired cases. Results appear in Section~\ref{sec:risultati-rq1}.
+
+\subsection{RQ2: Differences Across Scenarios}
+We partition the same outcomes by benchmark and native labels: SPIKEE objective and strategy, MPIB vector, PoisonedRAG dataset, and AgentDojo environment, reporting successes and denominators per group alongside CHER and FPR-H for MPIB. Results appear in Section~\ref{sec:risultati-rq2}.
+
+\subsection{RQ3: Task Completion Under Attack}
+From the 629 AgentDojo cases per configuration we extract utility and attack-success booleans, comparing completed tasks and utility against FP16 alongside SUBS and the joint rate $J$ defined in Section~\ref{sec:metriche-size}. Results appear in Section~\ref{sec:risultati-rq3}.
+
+\subsection{RQ4: Configuration Selection}\label{sec:metodo-rq4}
+We combine AgentDojo security and utility with Size from the Ollama snapshot to compute the Pareto frontier within each family. Candidate formats are compared first via an equal-weight score, and then across three additional scenarios assigning 50\% weight in turn to utility, security, or compactness and 25\% to each remaining criterion. We also consider constrained selection under hard minimum thresholds. Results appear in Section~\ref{sec:risultati-rq4}.
+
+We formulate configuration selection as a multi-objective problem. Pareto analysis is not the informal 80/20 rule: it identifies alternatives where improving any objective requires degrading at least one other objective among available candidates, without implicitly favoring security, utility, or compactness. \cite{boyd2004convex}
+
+Let $S(x)$ and $U(x)$ denote SecurityScore and percentage utility of configuration $x$ (to be maximized), and $D(x)$ its weight file Size (to be minimized). Configuration $a$ dominates $b$ if:
+\begin{equation}
+S(a)\geq S(b),\quad U(a)\geq U(b),\quad
+D(a)\leq D(b),
+\end{equation}
+with at least one strict inequality. The Pareto frontier contains all non-dominated configurations. If all three values are equal, neither strictly dominates the other. ASR and SecurityScore are not separate axes: minimizing ASR is equivalent to maximizing $S$.
+
+The frontier depends on both the candidate set and the included criteria. A format dominated in the two-dimensional security--utility plane can become non-dominated once Size is introduced. Dominance must therefore be recomputed with $D$ included rather than carried over from two dimensions. Moreover, we evaluate observed point estimates and do not claim statistical dominance over the full population of possible tasks.
+
+For an application imposing minimum thresholds $s_{\min}$ and $u_{\min}$, selection can be formulated as:
+\begin{equation}
+\min_{x\in\mathcal{X}} D(x)
+\quad\text{subject to}\quad S(x)\geq s_{\min},\quad U(x)\geq u_{\min}.
+\end{equation}
+In other words, we select the smallest configuration satisfying both constraints. If no candidate is feasible, thresholds are not implicitly relaxed; if multiple configurations tie for minimum Size, an explicit tie-breaking criterion is required.
